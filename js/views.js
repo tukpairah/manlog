@@ -2,7 +2,7 @@
 import { pad, toISO, fromISO, addDays, weekday, mondayOf, todayISO, lastDays, average, capitalize, escapeHTML as esc, sleepMinutes } from './utils.js';
 import { t, pick, getLang, formatNumber, formatDateLong, formatDateShort, formatDuration, formatDurationShort, formatLiters } from './i18n.js';
 import { EXERCISES, PROGRAM, prescription } from './program.js';
-import { prefs, store, isViewer, cycleWeek, weightOn, weightBefore, isDone, trainedOn, waterOn, supplementsOn, suppTaken } from './store.js';
+import { prefs, store, isViewer, cycleWeek, weightOn, weightBefore, weightsForWeek, isDone, trainedOn, waterOn, supplementsOn, suppTaken } from './store.js';
 import { lineChart, barChart, sparkline, ring } from './charts.js';
 import { icon } from './icons.js';
 
@@ -127,20 +127,51 @@ function waterCard() {
     </div>`;
 }
 
-function supplementsCard() {
+function supplementsCard(ui) {
   const today = todayISO();
-  const list = supplementsOn(today).sort((a, b) => TIMES.indexOf(a.time) - TIMES.indexOf(b.time));
-  const taken = list.filter(s => suppTaken(s.id, today)).length;
+  const date = ui.suppDate;
+  const list = supplementsOn(date).sort((a, b) => TIMES.indexOf(a.time) - TIMES.indexOf(b.time));
+  const taken = list.filter(s => suppTaken(s.id, date)).length;
+  const title = date === today ? t('supplements') : `${t('supplements')} · ${formatDateShort(fromISO(date))}`;
   const rows = list.length
     ? list.map(s => checkRow({
-        on: suppTaken(s.id, today),
+        on: suppTaken(s.id, date),
         action: 'toggleSupplement',
         attrs: `data-id="${esc(s.id)}"`,
         title: esc(s.name),
         subtitle: [esc(s.dose), timeName(s.time)].filter(Boolean).join(' · '),
       })).join('')
     : `<div class="row plain"><span class="row-main" style="color:var(--muted)">${t('nothingToday')}</span></div>`;
-  return `${section(t('supplements'), list.length ? `${taken} ${t('of')} ${list.length}` : '')}<div class="card">${rows}</div>`;
+  return `${section(title, list.length ? `${taken} ${t('of')} ${list.length}` : '')}<div class="card">${rows}</div>${supplementCalendar(ui)}`;
+}
+
+/** Месяц приёма добавок: полный кружок — всё принято, контур — частично. Касание дня открывает его список. */
+function supplementCalendar(ui) {
+  const today = todayISO();
+  const first = fromISO(ui.suppMonth);
+  const daysInMonth = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+  const blanks = Array.from({ length: weekday(first) }, () => '<span></span>').join('');
+  const days = Array.from({ length: daysInMonth }, (_, i) => {
+    const date = toISO(addDays(first, i));
+    const planned = supplementsOn(date);
+    const taken = planned.filter(s => suppTaken(s.id, date)).length;
+    const state = date > today ? 'future'
+      : !planned.length ? 'none'
+      : taken === planned.length ? 'full'
+      : taken ? 'part' : '';
+    const cls = [state, date === today ? 'today' : '', date === ui.suppDate ? 'sel' : ''].join(' ');
+    return `<button class="cal-day ${cls}" data-action="pickSuppDay" data-date="${date}" ${date > today ? 'disabled' : ''}>${i + 1}</button>`;
+  }).join('');
+  const month = new Intl.DateTimeFormat(t('locale'), { month: 'long', year: 'numeric' }).format(first);
+  return `
+    <div class="card calendar">
+      <div class="cal-head">
+        <button class="cal-nav" data-action="shiftSuppMonth" data-step="-1" aria-label="‹">‹</button>
+        <b>${capitalize(month)}</b>
+        <button class="cal-nav" data-action="shiftSuppMonth" data-step="1" aria-label="›" ${ui.suppMonth >= today.slice(0, 8) + '01' ? 'disabled' : ''}>›</button>
+      </div>
+      <div class="cal-grid">${t('days').map(d => `<small>${d}</small>`).join('')}${blanks}${days}</div>
+    </div>`;
 }
 
 function sleepCard(ui) {
@@ -162,7 +193,7 @@ function sleepCard(ui) {
 }
 
 export function dailyView(ui) {
-  return `<h1>${t('daily')}</h1><p class="sub"></p>${waterCard()}${supplementsCard()}${sleepCard(ui)}`;
+  return `<h1>${t('daily')}</h1><p class="sub"></p>${waterCard()}${supplementsCard(ui)}${sleepCard(ui)}`;
 }
 
 /* ---------- Прогресс ---------- */
@@ -228,12 +259,13 @@ function trendCharts(days) {
 }
 
 function liftsList(ui) {
+  const week = ui.liftWeek ?? cycleWeek();
   const seen = new Set();
   const rows = [];
   PROGRAM.forEach((day, dayIndex) => day.exercises.forEach(({ id }) => {
     if (seen.has(id)) return;
     seen.add(id);
-    const entries = store.data.weights[id] || [];
+    const entries = weightsForWeek(id, week);
     const last = entries.at(-1)?.w ?? null;
     const change = entries.length > 1 ? last - entries[0].w : null;
     const meta = change != null
@@ -255,7 +287,9 @@ function liftsList(ui) {
         </div>`).join('')}</div>`);
     }
   }));
-  return `${section(t('lifts'))}<div class="card">${rows.join('')}</div>`;
+  const picker = `<div class="segmented" style="margin-bottom:10px">${t('weeks').map((name, i) =>
+    `<button class="${i === week ? 'sel' : ''}" data-action="pickLiftWeek" data-week="${i}">${name}</button>`).join('')}</div>`;
+  return `${section(t('lifts'))}${picker}<div class="card">${rows.join('')}</div>`;
 }
 
 export function progressView(ui) {

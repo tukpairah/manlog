@@ -1,5 +1,5 @@
 // Точка входа: состояние экрана, отрисовка и обработка касаний.
-import { todayISO, weekday, upsertEntry, parseNumber } from './utils.js';
+import { todayISO, toISO, fromISO, weekday, upsertEntry, parseNumber } from './utils.js';
 import { LANGS, t, setLang } from './i18n.js';
 import {
   prefs, savePrefs, isViewer, store, commit, replaceData, pull, connect, disconnect,
@@ -18,6 +18,9 @@ const ui = {
   openLift: null,           // раскрытая история упражнения на вкладке «Прогресс»
   settingsOpen: false,
   sleepDraft: null,         // время сна, которое ещё не сохранено
+  suppDate: todayISO(),     // день, открытый в списке добавок
+  suppMonth: todayISO().slice(0, 8) + '01', // месяц в календаре добавок
+  liftWeek: null,           // тип недели в истории весов (null — текущая)
   renderedTab: null,
 };
 
@@ -115,8 +118,15 @@ const actions = {
   },
   undoWater() { store.data.water[todayISO()]?.pop(); commit(); },
 
+  pickSuppDay(el) { ui.suppDate = el.dataset.date; },
+  shiftSuppMonth(el) {
+    const d = fromISO(ui.suppMonth);
+    ui.suppMonth = toISO(new Date(d.getFullYear(), d.getMonth() + Number(el.dataset.step), 1));
+  },
+  pickLiftWeek(el) { ui.liftWeek = Number(el.dataset.week); ui.openLift = null; },
+
   toggleSupplement(el) {
-    const log = (store.data.suppLog[todayISO()] ??= {});
+    const log = (store.data.suppLog[ui.suppDate] ??= {});
     log[el.dataset.id] = !log[el.dataset.id];
     commit();
   },

@@ -42,10 +42,10 @@ export const sleepMinutes = ({ bed, wake }) => {
   return minutes > 0 ? minutes : minutes + 1440;
 };
 
-/** Список {d, w}, отсортированный по дате; w = null удаляет запись. */
-export const upsertEntry = (list, date, value) => {
+/** Список {d, w, …extra}, отсортированный по дате; w = null удаляет запись. */
+export const upsertEntry = (list, date, value, extra = {}) => {
   const next = (list || []).filter(e => e.d !== date);
-  if (value != null && !Number.isNaN(value) && value >= 0) next.push({ d: date, w: value });
+  if (value != null && !Number.isNaN(value) && value >= 0) next.push({ d: date, w: value, ...extra });
   return next.sort((a, b) => (a.d < b.d ? -1 : 1));
 };
 

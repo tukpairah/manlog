@@ -269,6 +269,33 @@ h1 {
 
 .saved { display: flex; align-items: center; justify-content: center; gap: 6px; height: 50px; font-size: 15px; color: var(--muted); }
 
+/* ---------- Календарь добавок ---------- */
+
+.calendar { margin-top: 10px; padding: 10px 12px 14px; }
+.cal-head { display: flex; align-items: center; justify-content: space-between; padding: 0 2px 8px; }
+.cal-head b { font: 500 22px/1 var(--serif); }
+.cal-nav { width: 34px; height: 34px; border-radius: 50%; font-size: 22px; color: var(--accent); }
+.cal-nav:disabled { opacity: .25; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; justify-items: center; }
+.cal-grid small { padding-bottom: 4px; font-size: 11px; color: var(--muted); }
+.cal-day {
+  width: 100%;
+  max-width: 38px;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid transparent;
+  border-radius: 50%;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.cal-day.full { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.cal-day.part { border-color: var(--accent); }
+.cal-day.none, .cal-day.future { color: var(--muted); }
+.cal-day.future { opacity: .4; }
+.cal-day.today:not(.full) { color: var(--accent); font-weight: 700; }
+.cal-day.sel { box-shadow: 0 0 0 2px var(--glass-shine), 0 0 0 4px var(--glass-press); }
+
 /* ---------- Прогресс ---------- */
 
 .big-number { display: flex; align-items: baseline; gap: 6px; }

@@ -162,25 +162,37 @@ export function disconnect() {
 
 const d = () => store.data;
 
-export const cycleWeek = () => {
-  const days = Math.round((fromISO(todayISO()) - fromISO(d().cycleStart)) / 864e5);
+/** Неделя цикла (0 тяжёлая … 3 разгрузка) для любой даты. */
+export const cycleWeekOn = date => {
+  const days = Math.round((fromISO(date) - fromISO(d().cycleStart)) / 864e5);
   const week = Math.floor(days / 7);
   return ((week % 4) + 4) % 4;
 };
 
+export const cycleWeek = () => cycleWeekOn(todayISO());
+
+// У каждой записи веса запомнена неделя цикла (k); у старых записей она вычисляется по дате.
+const entryWeek = e => e.k ?? cycleWeekOn(e.d);
+
 export const setCycleWeek = index => {
+  // сначала закрепляем неделю за старыми записями, чтобы сдвиг цикла их не перепутал
+  Object.values(d().weights).forEach(list => list.forEach(e => { e.k = entryWeek(e); }));
   d().cycleStart = toISO(addDays(mondayOf(new Date()), -7 * index));
 };
 
 export const weightOn = (id, date) => d().weights[id]?.find(e => e.d === date)?.w ?? null;
 
+/** Последний вес в этом упражнении за такую же неделю цикла. */
 export const weightBefore = (id, date) => {
-  const earlier = (d().weights[id] || []).filter(e => e.d < date);
-  return earlier.length ? earlier[earlier.length - 1].w : null;
+  const week = cycleWeekOn(date);
+  return (d().weights[id] || []).filter(e => e.d < date && entryWeek(e) === week).at(-1)?.w ?? null;
 };
 
+/** История веса упражнения за один тип недели. */
+export const weightsForWeek = (id, week) => (d().weights[id] || []).filter(e => entryWeek(e) === week);
+
 export const setWeight = (id, date, value) => {
-  d().weights[id] = upsertEntry(d().weights[id], date, value);
+  d().weights[id] = upsertEntry(d().weights[id], date, value, { k: cycleWeekOn(date) });
 };
 
 export const session = date => (d().sessions[date] ??= { done: {} });
