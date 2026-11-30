@@ -283,10 +283,17 @@ async function exportBackup() {
 
 /* ---------- Запуск ---------- */
 
+const SYNC_EVERY = 10_000; // как часто открытое приложение проверяет свежие данные, мс
+
+/** Не перерисовывать экран, пока человек что-то печатает или выбирает. */
+const isEditing = () => document.activeElement?.matches('input, select');
+
 async function sync() {
   if (!prefs.syncKey) return;
+  const before = `${prefs.role}|${store.syncState}`;
   await pull();
-  refresh();
+  const after = `${prefs.role}|${store.syncState}`;
+  if ((store.changed || before !== after) && !isEditing()) refresh();
 }
 
 document.addEventListener('visibilitychange', () => {
@@ -295,7 +302,7 @@ document.addEventListener('visibilitychange', () => {
   sync();
 });
 window.addEventListener('online', sync);
-setInterval(() => { if (isViewer() && !document.hidden) sync(); }, 60_000);
+setInterval(() => { if (!document.hidden) sync(); }, SYNC_EVERY);
 
 render();
 sync();

@@ -269,9 +269,9 @@ function syncStatus() {
   if (!prefs.syncKey) return ['', t('localOnly')];
   if (store.syncState === 'wrong') return ['err', t('wrongCode')];
   if (store.syncState === 'offline') return ['err', t('offline')];
-  if (prefs.role === 'viewer') return ['ok', t('viewOnly')];
   if (prefs.role === 'owner') return ['ok', t('fullAccess')];
-  return ['', '…'];
+  if (prefs.role === 'viewer') return ['ok', t('viewOnly')];
+  return ['', t('localOnly')];
 }
 
 export function settingsView() {

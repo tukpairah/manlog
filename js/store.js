@@ -20,13 +20,14 @@ export const prefs = {
   theme: 'dark',
   snow: true,
   syncKey: '',
-  role: null, // 'owner' | 'viewer' | null
+  role: null, // 'owner' — может менять, 'viewer' — только смотрит (код девушки), null — без синхронизации
   ...read(PREFS_KEY),
 };
 
 export const savePrefs = () => write(PREFS_KEY, prefs);
 
 export const isViewer = () => Boolean(prefs.syncKey) && prefs.role === 'viewer';
+const isOwner = () => Boolean(prefs.syncKey) && prefs.role === 'owner';
 
 // Ссылка вида …/#key=КОД сама подключает синхронизацию.
 if (location.hash.startsWith('#key=')) {
@@ -56,6 +57,7 @@ const normalize = raw => ({ ...emptyData(), ...(raw && typeof raw === 'object' ?
 export const store = {
   data: normalize(read(isViewer() ? VIEW_KEY : DATA_KEY)),
   syncState: 'off', // 'off' | 'ok' | 'offline' | 'wrong'
+  changed: false,   // пришли ли с сервера новые данные при последней синхронизации
 };
 
 const saveLocal = () => write(isViewer() ? VIEW_KEY : DATA_KEY, store.data);
@@ -78,7 +80,7 @@ async function request(method, body) {
   const res = await fetch('api/data', {
     method,
     cache: 'no-store',
-    headers: { 'x-key': prefs.syncKey, 'Content-Type': 'application/json' },
+    headers: { ...(prefs.syncKey ? { 'x-key': prefs.syncKey } : {}), 'Content-Type': 'application/json' },
     body: body ? JSON.stringify(body) : undefined,
   });
   if (res.status === 401) throw Object.assign(new Error('wrong code'), { wrong: true });
@@ -89,7 +91,7 @@ async function request(method, body) {
 const failState = err => (store.syncState = err.wrong ? 'wrong' : 'offline');
 
 async function push() {
-  if (!prefs.syncKey || prefs.role !== 'owner') return;
+  if (!isOwner()) return;
   try {
     await request('PUT', store.data);
     store.syncState = 'ok';
@@ -100,55 +102,58 @@ async function push() {
 
 let pushTimer = null;
 function schedulePush() {
-  if (!prefs.syncKey || prefs.role !== 'owner') return;
+  if (!isOwner()) return;
   clearTimeout(pushTimer);
   pushTimer = setTimeout(push, 700);
 }
 
 /**
- * Забрать данные с сервера. Владелец получает более свежую версию, зритель — всегда серверную.
- * preferRemote: при первом подключении нового устройства облако главнее, чтобы пустой журнал не затёр настоящий.
+ * Забрать данные с сервера. Зритель всегда получает серверную версию, владелец — более свежую.
+ * preferRemote: при подключении нового устройства облако главнее, чтобы пустой журнал не затёр настоящий.
  */
 export async function pull(preferRemote = false) {
+  store.changed = false;
   if (!prefs.syncKey) return 'off';
   try {
     const { role, data: remote } = await request('GET');
+    const roleChanged = role !== prefs.role;
     prefs.role = role;
     savePrefs();
 
     const localTime = store.data.updatedAt || 0;
     const remoteTime = remote?.updatedAt || 0;
+    const takeRemote = remote && (role === 'viewer' || preferRemote || roleChanged || remoteTime > localTime);
 
-    if (role === 'viewer') {
-      if (remote) store.data = normalize(remote);
-      saveLocal();
-    } else if (remote && (preferRemote || remoteTime > localTime)) {
+    if (takeRemote) {
+      store.changed = remoteTime !== localTime || roleChanged;
       store.data = normalize(remote);
       saveLocal();
-    } else if (!remote || localTime > remoteTime) {
+    } else if (role === 'owner' && (!remote || localTime > remoteTime)) {
       await push();
     }
     store.syncState = 'ok';
   } catch (err) {
     failState(err);
+    if (err.wrong) {
+      disconnect();
+      return 'wrong';
+    }
   }
   return store.syncState;
 }
 
+/** Ввести код владельца на этом устройстве. */
 export async function connect(code) {
   prefs.syncKey = code;
-  prefs.role = null;
   savePrefs();
-  const state = await pull(true);
-  if (state === 'wrong') disconnect();
-  return state;
+  return pull(true);
 }
 
+/** Забыть код: устройство возвращается к своему локальному журналу. */
 export function disconnect() {
   const wasViewer = isViewer();
   prefs.syncKey = '';
   prefs.role = null;
-  store.syncState = 'off';
   savePrefs();
   if (wasViewer) store.data = normalize(read(DATA_KEY));
 }
