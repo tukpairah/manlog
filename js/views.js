@@ -26,11 +26,14 @@ export function header() {
     ${isViewer() ? `<p class="banner">${t('viewing')}</p>` : ''}`;
 }
 
-export function nav(activeTab) {
-  const tabs = [['workout', 'dumbbell'], ['daily', 'sun'], ['progress', 'chart']];
-  return tabs
-    .map(([key, ic], i) => `<button data-action="tab" data-tab="${key}" class="${key === activeTab ? 'sel' : ''}">${icon(ic, 26, 1.6)}${t('tabs')[i]}</button>`)
-    .join('');
+export const TABS = ['workout', 'daily', 'progress'];
+const TAB_ICONS = { workout: 'dumbbell', daily: 'sun', progress: 'chart' };
+
+/** Нижняя панель строится один раз на язык: так пузырь выбранной вкладки может плавно перетекать. */
+export function nav() {
+  const buttons = TABS.map((key, i) =>
+    `<button data-action="tab" data-tab="${key}">${icon(TAB_ICONS[key], 24, 1.6)}<span>${t('tabs')[i]}</span></button>`);
+  return `<span class="bubble" aria-hidden="true"></span>${buttons.join('')}`;
 }
 
 const section = (left, right = '') => `<div class="section"><span>${left}</span><span>${right}</span></div>`;

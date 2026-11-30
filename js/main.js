@@ -5,7 +5,7 @@ import {
   prefs, savePrefs, isViewer, store, commit, replaceData, pull, connect, disconnect,
   setCycleWeek, weightOn, weightBefore, setWeight, session,
 } from './store.js';
-import { header, nav, workoutView, dailyView, progressView, settingsView } from './views.js';
+import { TABS, header, nav, workoutView, dailyView, progressView, settingsView } from './views.js';
 import { createSnow } from './snow.js';
 
 const $ = selector => document.querySelector(selector);
@@ -23,7 +23,8 @@ const ui = {
 
 const VIEWS = { workout: workoutView, daily: dailyView, progress: progressView };
 
-const snow = createSnow($('#snow'), () => $('#nav').getBoundingClientRect().height);
+// сугроб лежит у нижнего края экрана и просвечивает сквозь стеклянную панель
+const snow = createSnow($('#snow'), () => 0);
 
 /* ---------- Отрисовка ---------- */
 
@@ -41,7 +42,13 @@ function render() {
 
   if (isViewer()) document.querySelectorAll('#view input, #view select').forEach(el => (el.disabled = true));
 
-  $('#nav').innerHTML = nav(ui.tab);
+  const tabBar = $('#nav');
+  if (tabBar.dataset.lang !== prefs.lang) {
+    tabBar.innerHTML = nav();
+    tabBar.dataset.lang = prefs.lang;
+  }
+  tabBar.style.setProperty('--tab', TABS.indexOf(ui.tab));
+  tabBar.querySelectorAll('button').forEach(b => b.classList.toggle('sel', b.dataset.tab === ui.tab));
   $('#sheet').hidden = !ui.settingsOpen;
   if (ui.settingsOpen) $('#panel').innerHTML = settingsView();
 
