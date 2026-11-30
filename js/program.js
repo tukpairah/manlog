@@ -1,0 +1,67 @@
+// Программа тренировок. Чтобы поменять упражнение, достаточно поправить этот файл.
+
+export const EXERCISES = {
+  squat:     { ru: 'Присед со штангой',            en: 'Barbell squat',          fr: 'Squat à la barre' },
+  legpress:  { ru: 'Жим ногами',                   en: 'Leg press',              fr: 'Presse à cuisses' },
+  legext:    { ru: 'Разгибание ног',               en: 'Leg extension',          fr: 'Leg extension' },
+  legcurl:   { ru: 'Сгибание ног',                 en: 'Leg curl',               fr: 'Leg curl' },
+  legcurl1:  { ru: 'Сгибание одной ногой',         en: 'Single-leg curl',        fr: 'Leg curl unilatéral' },
+  calf:      { ru: 'Икры',                         en: 'Calf raises',            fr: 'Mollets' },
+  smithsq:   { ru: 'Присед в Смите',               en: 'Smith machine squat',    fr: 'Squat au Smith' },
+  kickback:  { ru: 'Отведение ноги на кроссовере', en: 'Cable glute kickback',   fr: 'Kickback à la poulie' },
+  abdadd:    { ru: 'Абдуктор и аддуктор',          en: 'Abductor & adductor',    fr: 'Abducteurs et adducteurs' },
+  pullup:    { ru: 'Подтягивания',                 en: 'Pull-ups',               fr: 'Tractions' },
+  bbrow:     { ru: 'Тяга штанги в наклоне',        en: 'Bent-over barbell row',  fr: 'Rowing barre penché' },
+  latpd:     { ru: 'Верхняя тяга',                 en: 'Lat pulldown',           fr: 'Tirage vertical' },
+  lowrow:    { ru: 'Нижняя тяга',                  en: 'Seated cable row',       fr: 'Tirage horizontal' },
+  dbrow:     { ru: 'Тяга гантели одной рукой',     en: 'One-arm dumbbell row',   fr: 'Rowing haltère unilatéral' },
+  revfly:    { ru: 'Обратные разведения',          en: 'Reverse cable fly',      fr: 'Oiseau à la poulie' },
+  smithinc:  { ru: 'Жим в Смите на наклонной',     en: 'Incline Smith press',    fr: 'Développé incliné au Smith' },
+  latmach:   { ru: 'Тренажёр на средние дельты',   en: 'Lateral raise machine',  fr: 'Machine élévations latérales' },
+  latdb:     { ru: 'Махи в стороны',               en: 'Dumbbell lateral raise', fr: 'Élévations latérales' },
+  incbench:  { ru: 'Жим штанги на наклонной',      en: 'Incline barbell press',  fr: 'Développé incliné à la barre' },
+  dips:      { ru: 'Брусья',                       en: 'Dips',                   fr: 'Dips' },
+  scott:     { ru: 'Скамья Скотта',                en: 'Preacher curl',          fr: 'Curl au pupitre' },
+  hammer:    { ru: 'Молотки',                      en: 'Hammer curls',           fr: 'Curl marteau' },
+  revcurl:   { ru: 'Обратные подъёмы штанги',      en: 'Reverse barbell curl',   fr: 'Curl inversé à la barre' },
+  wristcurl: { ru: 'Сгибания кистей',              en: 'Wrist curls',            fr: 'Curl poignets' },
+};
+
+// compound: базовое упражнение (меняет повторы в тяжёлую неделю и в памп)
+const ex = (id, sets, reps, compound = false) => ({ id, sets, reps, compound });
+
+/** Индекс = день недели: 0 понедельник … 4 пятница. */
+export const PROGRAM = [
+  {
+    title: { ru: 'Ноги и предплечья', en: 'Legs & forearms', fr: 'Jambes et avant-bras' },
+    exercises: [ex('squat', 4, '6–8', true), ex('legpress', 3, '10–12', true), ex('legext', 3, '12–15'), ex('legcurl', 4, '10–12'), ex('calf', 4, '15'), ex('revcurl', 3, '12')],
+  },
+  {
+    title: { ru: 'Спина и задняя дельта', en: 'Back & rear delts', fr: 'Dos et deltoïdes arrière' },
+    exercises: [ex('pullup', 4, '6–10', true), ex('bbrow', 4, '8', true), ex('latpd', 3, '10–12', true), ex('lowrow', 3, '10–12', true), ex('revfly', 3, '15'), ex('scott', 3, '10')],
+  },
+  {
+    title: { ru: 'Плечи и грудь', en: 'Shoulders & chest', fr: 'Épaules et pectoraux' },
+    exercises: [ex('smithinc', 4, '8–10', true), ex('latmach', 4, '12–15'), ex('latdb', 3, '15'), ex('revfly', 3, '15'), ex('incbench', 3, '8', true), ex('dips', 3, 'max', true), ex('wristcurl', 3, '15')],
+  },
+  {
+    title: { ru: 'Ноги', en: 'Legs', fr: 'Jambes' },
+    exercises: [ex('legpress', 4, '10', true), ex('smithsq', 3, '8–10', true), ex('legcurl', 4, '10–12'), ex('legcurl1', 2, '12'), ex('kickback', 3, '12'), ex('abdadd', 2, '15'), ex('calf', 4, '15')],
+  },
+  {
+    title: { ru: 'Спина и плечи', en: 'Back & shoulders', fr: 'Dos et épaules' },
+    exercises: [ex('latpd', 3, '10', true), ex('dbrow', 3, '10', true), ex('latdb', 4, '15'), ex('revfly', 3, '15'), ex('hammer', 3, '10'), ex('wristcurl', 3, '15')],
+  },
+];
+
+/** Недели цикла по порядку. */
+export const WEEK = { HEAVY: 0, VOLUME: 1, PUMP: 2, DELOAD: 3 };
+
+/** Подходы и повторы с учётом недели цикла. */
+export function prescription({ sets, reps, compound }, week) {
+  const isMax = reps === 'max';
+  if (week === WEEK.HEAVY && compound && !isMax) return { sets, reps: '4–6' };
+  if (week === WEEK.PUMP) return compound ? { sets: 3, reps: '12–15' } : { sets, reps: '15–20' };
+  if (week === WEEK.DELOAD) return { sets: Math.ceil(sets / 2), reps, lighter: true };
+  return { sets, reps };
+}

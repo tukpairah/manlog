@@ -1,0 +1,191 @@
+// Хранение данных: настройки телефона, журнал и синхронизация с сервером.
+import { toISO, addDays, mondayOf, fromISO, weekday, todayISO, sum, upsertEntry } from './utils.js';
+import { detectLang } from './i18n.js';
+
+const PREFS_KEY = 'manlog.prefs'; // язык, тема, снег, код — у каждого телефона свои
+const DATA_KEY = 'manlog.data';   // журнал владельца
+const VIEW_KEY = 'manlog.view';   // кэш чужого журнала в режиме просмотра
+
+const read = key => {
+  try { return JSON.parse(localStorage.getItem(key)); } catch { return null; }
+};
+const write = (key, value) => {
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* приватный режим и т.п. */ }
+};
+
+/* ---------- Настройки телефона ---------- */
+
+export const prefs = {
+  lang: detectLang(),
+  theme: 'dark',
+  snow: true,
+  syncKey: '',
+  role: null, // 'owner' | 'viewer' | null
+  ...read(PREFS_KEY),
+};
+
+export const savePrefs = () => write(PREFS_KEY, prefs);
+
+export const isViewer = () => Boolean(prefs.syncKey) && prefs.role === 'viewer';
+
+// Ссылка вида …/#key=КОД сама подключает синхронизацию.
+if (location.hash.startsWith('#key=')) {
+  prefs.syncKey = decodeURIComponent(location.hash.slice(5));
+  prefs.role = null;
+  savePrefs();
+  history.replaceState(null, '', location.pathname + location.search);
+}
+
+/* ---------- Журнал ---------- */
+
+const emptyData = () => ({
+  cycleStart: toISO(mondayOf(new Date())),
+  weights: {},     // { exerciseId: [{d, w}] }
+  sessions: {},    // { date: { done: { exerciseId: true } } }
+  supps: [{ id: 'creatine', name: 'Креатин', dose: '5 г', time: 'morning', days: [0, 1, 2, 3, 4, 5, 6] }],
+  suppLog: {},     // { date: { suppId: true } }
+  sleep: {},       // { date: { bed: 'HH:MM', wake: 'HH:MM' } }
+  water: {},       // { date: [ml, ml, …] }
+  waterGoal: 3000,
+  body: [],        // [{d, w}]
+  updatedAt: 0,
+});
+
+const normalize = raw => ({ ...emptyData(), ...(raw && typeof raw === 'object' ? raw : {}) });
+
+export const store = {
+  data: normalize(read(isViewer() ? VIEW_KEY : DATA_KEY)),
+  syncState: 'off', // 'off' | 'ok' | 'offline' | 'wrong'
+};
+
+const saveLocal = () => write(isViewer() ? VIEW_KEY : DATA_KEY, store.data);
+
+/** Сохранить изменения: на телефон сразу, на сервер с небольшой задержкой. */
+export function commit() {
+  store.data.updatedAt = Date.now();
+  saveLocal();
+  schedulePush();
+}
+
+export function replaceData(raw) {
+  store.data = normalize(raw);
+  commit();
+}
+
+/* ---------- Синхронизация ---------- */
+
+async function request(method, body) {
+  const res = await fetch('api/data', {
+    method,
+    cache: 'no-store',
+    headers: { 'x-key': prefs.syncKey, 'Content-Type': 'application/json' },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  if (res.status === 401) throw Object.assign(new Error('wrong code'), { wrong: true });
+  if (!res.ok) throw new Error(`server ${res.status}`);
+  return res.json();
+}
+
+const failState = err => (store.syncState = err.wrong ? 'wrong' : 'offline');
+
+async function push() {
+  if (!prefs.syncKey || prefs.role !== 'owner') return;
+  try {
+    await request('PUT', store.data);
+    store.syncState = 'ok';
+  } catch (err) {
+    failState(err);
+  }
+}
+
+let pushTimer = null;
+function schedulePush() {
+  if (!prefs.syncKey || prefs.role !== 'owner') return;
+  clearTimeout(pushTimer);
+  pushTimer = setTimeout(push, 700);
+}
+
+/** Забрать данные с сервера. Владелец получает более свежую версию, зритель — всегда серверную. */
+export async function pull() {
+  if (!prefs.syncKey) return 'off';
+  try {
+    const { role, data: remote } = await request('GET');
+    prefs.role = role;
+    savePrefs();
+
+    const localTime = store.data.updatedAt || 0;
+    const remoteTime = remote?.updatedAt || 0;
+
+    if (role === 'viewer') {
+      if (remote) store.data = normalize(remote);
+      saveLocal();
+    } else if (remote && remoteTime > localTime) {
+      store.data = normalize(remote);
+      saveLocal();
+    } else if (!remote || localTime > remoteTime) {
+      await push();
+    }
+    store.syncState = 'ok';
+  } catch (err) {
+    failState(err);
+  }
+  return store.syncState;
+}
+
+export async function connect(code) {
+  prefs.syncKey = code;
+  prefs.role = null;
+  savePrefs();
+  const state = await pull();
+  if (state === 'wrong') disconnect();
+  return state;
+}
+
+export function disconnect() {
+  const wasViewer = isViewer();
+  prefs.syncKey = '';
+  prefs.role = null;
+  store.syncState = 'off';
+  savePrefs();
+  if (wasViewer) store.data = normalize(read(DATA_KEY));
+}
+
+/* ---------- Доступ к журналу ---------- */
+
+const d = () => store.data;
+
+export const cycleWeek = () => {
+  const days = Math.round((fromISO(todayISO()) - fromISO(d().cycleStart)) / 864e5);
+  const week = Math.floor(days / 7);
+  return ((week % 4) + 4) % 4;
+};
+
+export const setCycleWeek = index => {
+  d().cycleStart = toISO(addDays(mondayOf(new Date()), -7 * index));
+};
+
+export const weightOn = (id, date) => d().weights[id]?.find(e => e.d === date)?.w ?? null;
+
+export const weightBefore = (id, date) => {
+  const earlier = (d().weights[id] || []).filter(e => e.d < date);
+  return earlier.length ? earlier[earlier.length - 1].w : null;
+};
+
+export const setWeight = (id, date, value) => {
+  d().weights[id] = upsertEntry(d().weights[id], date, value);
+};
+
+export const session = date => (d().sessions[date] ??= { done: {} });
+
+export const isDone = (id, date) => Boolean(d().sessions[date]?.done?.[id]);
+
+export const trainedOn = date => Object.values(d().sessions[date]?.done || {}).some(Boolean);
+
+export const waterOn = date => sum(d().water[date] || []);
+
+export const supplementsOn = date => {
+  const day = weekday(fromISO(date));
+  return d().supps.filter(s => s.days.includes(day));
+};
+
+export const suppTaken = (id, date) => Boolean(d().suppLog[date]?.[id]);

@@ -1,0 +1,344 @@
+// Экраны приложения. Каждая функция возвращает HTML-строку.
+import { pad, toISO, fromISO, addDays, weekday, mondayOf, todayISO, lastDays, average, capitalize, escapeHTML as esc, sleepMinutes } from './utils.js';
+import { t, pick, getLang, formatNumber, formatDateLong, formatDateShort, formatDuration, formatDurationShort, formatLiters } from './i18n.js';
+import { EXERCISES, PROGRAM, prescription } from './program.js';
+import { prefs, store, isViewer, cycleWeek, weightOn, weightBefore, isDone, trainedOn, waterOn, supplementsOn, suppTaken } from './store.js';
+import { lineChart, barChart, sparkline, ring } from './charts.js';
+import { icon } from './icons.js';
+
+const TIMES = ['morning', 'pre', 'post', 'evening', 'bed'];
+const timeName = key => t('times')[Math.max(0, TIMES.indexOf(key))];
+const exerciseName = id => pick(EXERCISES[id]);
+const signed = (n, unit) => `${n >= 0 ? '+' : '−'}${formatNumber(Math.abs(n))} ${unit}`;
+
+/* ---------- Общие части ---------- */
+
+export function header() {
+  return `
+    <div class="top">
+      <span>${capitalize(formatDateLong(new Date()))}</span>
+      <div class="top-actions">
+        <button class="lang-btn" data-action="cycleLang" aria-label="${t('language')}">${getLang().toUpperCase()}</button>
+        <button class="icon-btn ${prefs.snow ? '' : 'off'}" data-action="toggleSnow" aria-label="${t('snow')}">${icon('snow', 21, 1.6)}</button>
+        <button class="icon-btn" data-action="openSettings" aria-label="${t('settings')}">${icon('more', 24, 1.6)}</button>
+      </div>
+    </div>
+    ${isViewer() ? `<p class="banner">${t('viewing')}</p>` : ''}`;
+}
+
+export function nav(activeTab) {
+  const tabs = [['workout', 'dumbbell'], ['daily', 'sun'], ['progress', 'chart']];
+  return tabs
+    .map(([key, ic], i) => `<button data-action="tab" data-tab="${key}" class="${key === activeTab ? 'sel' : ''}">${icon(ic, 26, 1.6)}${t('tabs')[i]}</button>`)
+    .join('');
+}
+
+const section = (left, right = '') => `<div class="section"><span>${left}</span><span>${right}</span></div>`;
+
+const checkRow = ({ on, action, attrs, title, subtitle, trailing = '' }) => `
+  <div class="row tappable owner-action ${on ? 'on' : ''}" data-action="${action}" ${attrs}>
+    <span class="check">${on ? icon('check', 16, 2.4) : ''}</span>
+    <div class="row-main"><span>${title}</span><small>${subtitle}</small></div>
+    ${trailing}
+  </div>`;
+
+/* ---------- Тренировка ---------- */
+
+function prescriptionText(exercise, week) {
+  const p = prescription(exercise, week);
+  const reps = p.reps === 'max' ? t('max') : p.reps;
+  return `${p.sets}×${reps}${p.lighter ? ` · ${t('lighter')}` : ''}`;
+}
+
+export function workoutView(ui) {
+  const now = new Date();
+  const date = toISO(addDays(mondayOf(now), ui.day));
+  const week = cycleWeek();
+  const day = PROGRAM[ui.day];
+
+  const dayPicker = `
+    <div class="segmented">
+      ${t('days').map((name, i) => `<button class="${i === ui.day ? 'sel' : ''} ${i === weekday(now) ? 'today' : ''}" data-action="pickDay" data-day="${i}">${name}</button>`).join('')}
+    </div>`;
+
+  const head = `
+    <h1>${day ? esc(pick(day.title)) : t('rest')}</h1>
+    <p class="sub">${t('weekOf')(week + 1, t('weeks')[week])}</p>
+    ${dayPicker}`;
+
+  if (!day) return `${head}<p class="note" style="margin:16px 4px">${t('restNote')}</p>`;
+
+  const doneCount = day.exercises.filter(e => isDone(e.id, date)).length;
+  const rows = day.exercises.map(exercise => {
+    const { id } = exercise;
+    const weight = weightOn(id, date);
+    const previous = weightBefore(id, date);
+    const hint = previous != null && weight == null ? ` · ${t('last')} ${formatNumber(previous)}` : '';
+    return checkRow({
+      on: isDone(id, date),
+      action: 'toggleExercise',
+      attrs: `data-id="${id}" data-date="${date}"`,
+      title: esc(exerciseName(id)),
+      subtitle: prescriptionText(exercise, week) + hint,
+      trailing: `
+        <label class="weight">
+          <input type="number" inputmode="decimal" step="0.5" data-input="weight" data-id="${id}" data-date="${date}"
+                 value="${weight ?? ''}" placeholder="${previous ?? '—'}" aria-label="${t('kg')}">${t('kg')}
+        </label>`,
+    });
+  });
+
+  return `${head}${section(t('exercises'), `${doneCount} ${t('of')} ${day.exercises.length}`)}<div class="card">${rows.join('')}</div>`;
+}
+
+/* ---------- Режим: вода, добавки, сон ---------- */
+
+const timePicker = (name, value) => {
+  const [h, m] = value.split(':');
+  const minute = pad((Math.round(Number(m) / 5) * 5) % 60);
+  const hours = Array.from({ length: 24 }, (_, i) => pad(i));
+  const minutes = Array.from({ length: 12 }, (_, i) => pad(i * 5));
+  const select = (part, list, current) =>
+    `<select data-input="sleep" data-part="${name}-${part}" aria-label="${name} ${part}">${list.map(v => `<option${v === current ? ' selected' : ''}>${v}</option>`).join('')}</select>`;
+  return `<div class="time">${select('h', hours, h)}<b>:</b>${select('m', minutes, minute)}</div>`;
+};
+
+function waterCard() {
+  const today = todayISO();
+  const ml = waterOn(today);
+  const goal = store.data.waterGoal;
+  const status = ml >= goal ? t('waterDone') : t('waterLeft')(formatLiters(goal - ml));
+  return `
+    ${section(t('water'))}
+    <div class="card water">
+      ${ring(Math.min(ml / goal, 1))}
+      <div class="row-main">
+        <b>${formatLiters(ml)}</b>
+        <small>${status}</small>
+        <div class="pills owner-only">
+          <button class="pill" data-action="addWater" data-ml="250">+250</button>
+          <button class="pill" data-action="addWater" data-ml="500">+500</button>
+          ${ml ? `<button class="link" data-action="undoWater">${t('undo')}</button>` : ''}
+        </div>
+      </div>
+    </div>`;
+}
+
+function supplementsCard() {
+  const today = todayISO();
+  const list = supplementsOn(today).sort((a, b) => TIMES.indexOf(a.time) - TIMES.indexOf(b.time));
+  const taken = list.filter(s => suppTaken(s.id, today)).length;
+  const rows = list.length
+    ? list.map(s => checkRow({
+        on: suppTaken(s.id, today),
+        action: 'toggleSupplement',
+        attrs: `data-id="${esc(s.id)}"`,
+        title: esc(s.name),
+        subtitle: [esc(s.dose), timeName(s.time)].filter(Boolean).join(' · '),
+      })).join('')
+    : `<div class="row plain"><span class="row-main" style="color:var(--muted)">${t('nothingToday')}</span></div>`;
+  return `${section(t('supplements'), list.length ? `${taken} ${t('of')} ${list.length}` : '')}<div class="card">${rows}</div>`;
+}
+
+function sleepCard(ui) {
+  const today = todayISO();
+  const saved = store.data.sleep[today];
+  const dates = Object.keys(store.data.sleep).sort();
+  const previous = dates.length ? store.data.sleep[dates[dates.length - 1]] : null;
+  const shown = ui.sleepDraft || saved || { bed: previous?.bed || '23:30', wake: previous?.wake || '07:30' };
+  const footer = saved && !ui.sleepDraft
+    ? `<div class="saved">${icon('check', 18, 2)} ${t('sleepSaved')(formatDuration(sleepMinutes(saved)))}</div>`
+    : `<button class="btn" data-action="saveSleep">${t('logSleep')(formatDuration(sleepMinutes(shown)))}</button>`;
+  return `
+    ${section(`${t('sleep')} · ${t('lastNight')}`)}
+    <div class="card">
+      <div class="row plain"><span class="row-main">${t('bedtime')}</span>${timePicker('bed', shown.bed)}</div>
+      <div class="row plain"><span class="row-main">${t('wakeup')}</span>${timePicker('wake', shown.wake)}</div>
+      <div class="owner-only" style="padding:8px 16px 16px">${footer}</div>
+    </div>`;
+}
+
+export function dailyView(ui) {
+  return `<h1>${t('daily')}</h1><p class="sub"></p>${waterCard()}${supplementsCard()}${sleepCard(ui)}`;
+}
+
+/* ---------- Прогресс ---------- */
+
+function bodyCard() {
+  const body = store.data.body;
+  const current = body.at(-1)?.w ?? null;
+  const change = body.length > 1 ? current - body[0].w : null;
+  return `
+    ${section(t('bodyWeight'))}
+    <div class="card pad">
+      <div class="big-number"><b>${current != null ? formatNumber(current) : '—'}</b><span>${t('kg')}</span></div>
+      ${change != null ? `<div class="delta ${change >= 0 ? 'up' : 'down'}">${signed(change, t('kg'))} ${t('sinceStart')}</div>` : ''}
+      ${lineChart(body.slice(-60).map(e => ({ d: e.d, v: e.w })), v => formatNumber(v))}
+      <div class="inline-form owner-only">
+        <input type="number" inputmode="decimal" step="0.1" id="body-weight" placeholder="${t('kg')}" aria-label="${t('bodyWeight')}">
+        <button data-action="logBodyWeight">${t('log')}</button>
+      </div>
+    </div>`;
+}
+
+function monthTiles(days) {
+  const sleep = days.filter(d => store.data.sleep[d]).map(d => sleepMinutes(store.data.sleep[d]));
+  const water = days.map(waterOn).filter(Boolean);
+  let planned = 0;
+  let taken = 0;
+  days.forEach(d => {
+    const list = supplementsOn(d);
+    planned += list.length;
+    taken += list.filter(s => suppTaken(s.id, d)).length;
+  });
+
+  const avgSleep = average(sleep);
+  const avgWater = average(water);
+  const tile = (label, value) => `<div class="tile"><small>${label}</small><b>${value}</b></div>`;
+
+  return `
+    ${section(t('lastMonth'))}
+    <div class="tiles">
+      ${tile(t('workouts'), days.filter(trainedOn).length)}
+      ${tile(t('avgSleep'), avgSleep != null ? formatDurationShort(Math.round(avgSleep)) : '—')}
+      ${tile(t('avgWater'), avgWater != null ? formatLiters(Math.round(avgWater)) : '—')}
+      ${tile(t('supplementsTaken'), planned ? `${Math.round((taken / planned) * 100)}%` : '—')}
+    </div>`;
+}
+
+function trendCharts(days) {
+  const monday = mondayOf(new Date());
+  const weeks = Array.from({ length: 8 }, (_, i) => addDays(monday, (i - 7) * 7));
+  const perWeek = weeks.map(start => Array.from({ length: 7 }, (_, i) => toISO(addDays(start, i))).filter(trainedOn).length);
+  const labels = days.map((d, i) => (i % 7 === 0 || i === days.length - 1 ? fromISO(d).getDate() : ''));
+  const sleep = days.map(d => (store.data.sleep[d] ? sleepMinutes(store.data.sleep[d]) : 0));
+  const water = days.map(waterOn);
+  const goal = store.data.waterGoal;
+
+  return `
+    ${section(t('workoutsPerWeek'), '5')}
+    <div class="card pad">${barChart(perWeek, { max: 5, goal: 5, labels: weeks.map(w => w.getDate()) })}</div>
+    ${section(t('sleepMonth'), `8 ${t('hours')}`)}
+    <div class="card pad">${barChart(sleep, { max: 600, goal: 480, labels, dense: true })}</div>
+    ${section(t('waterMonth'), formatLiters(goal))}
+    <div class="card pad">${barChart(water, { max: Math.max(goal * 1.25, ...water), goal, labels, dense: true })}</div>`;
+}
+
+function liftsList(ui) {
+  const seen = new Set();
+  const rows = [];
+  PROGRAM.forEach((day, dayIndex) => day.exercises.forEach(({ id }) => {
+    if (seen.has(id)) return;
+    seen.add(id);
+    const entries = store.data.weights[id] || [];
+    const last = entries.at(-1)?.w ?? null;
+    const change = entries.length > 1 ? last - entries[0].w : null;
+    const meta = change != null
+      ? ` · <span class="${change >= 0 ? 'up' : 'down'}">${signed(change, t('kg'))}</span>`
+      : entries.length ? '' : ` · ${t('noEntries')}`;
+
+    rows.push(`
+      <div class="row plain tappable" data-action="toggleLift" data-id="${id}">
+        <div class="row-main"><span>${esc(exerciseName(id))}</span><small>${t('days')[dayIndex]}${meta}</small></div>
+        ${sparkline(entries)}
+        <div class="value">${last != null ? `${formatNumber(last)} <small>${t('kg')}</small>` : '—'}</div>
+      </div>`);
+
+    if (ui.openLift === id && entries.length) {
+      rows.push(`<div class="history">${entries.slice(-10).reverse().map(e => `
+        <div class="history-row">
+          <span>${formatDateShort(fromISO(e.d))}</span><b>${formatNumber(e.w)} ${t('kg')}</b>
+          <button class="remove owner-only" data-action="removeLiftEntry" data-id="${id}" data-date="${e.d}" aria-label="×">×</button>
+        </div>`).join('')}</div>`);
+    }
+  }));
+  return `${section(t('lifts'))}<div class="card">${rows.join('')}</div>`;
+}
+
+export function progressView(ui) {
+  const days = lastDays(30);
+  return `<h1>${t('progress')}</h1><p class="sub"></p>${bodyCard()}${monthTiles(days)}${trendCharts(days)}${liftsList(ui)}`;
+}
+
+/* ---------- Настройки ---------- */
+
+function syncStatus() {
+  if (!prefs.syncKey) return ['', t('localOnly')];
+  if (store.syncState === 'wrong') return ['err', t('wrongCode')];
+  if (store.syncState === 'offline') return ['err', t('offline')];
+  if (prefs.role === 'viewer') return ['ok', t('viewOnly')];
+  if (prefs.role === 'owner') return ['ok', t('fullAccess')];
+  return ['', '…'];
+}
+
+export function settingsView() {
+  const [dot, status] = syncStatus();
+  const week = cycleWeek();
+  const segmented = (items, current, action) =>
+    `<div class="segmented">${items.map(([value, label]) => `<button class="${value === current ? 'sel' : ''}" data-action="${action}" data-value="${value}">${label}</button>`).join('')}</div>`;
+
+  const supplements = store.data.supps.map(s => `
+    <div class="row plain">
+      <div class="row-main">
+        <span>${esc(s.name)}</span>
+        <small>${[esc(s.dose), timeName(s.time), s.days.length === 7 ? t('everyDay') : s.days.map(d => t('days')[d]).join(', ')].filter(Boolean).join(' · ')}</small>
+      </div>
+      <button class="remove" data-action="removeSupplement" data-id="${esc(s.id)}" aria-label="×">×</button>
+    </div>`).join('');
+
+  const syncForm = prefs.syncKey
+    ? ''
+    : `<div class="form" style="padding-top:4px"><div class="inline-form" style="margin:0">
+         <input id="sync-code" type="password" autocomplete="off" placeholder="${t('accessCode')}">
+         <button data-action="connect">${t('connect')}</button>
+       </div></div>`;
+
+  return `
+    <div class="grabber"></div>
+    <div class="sheet-head"><span></span><b>${t('settings')}</b><button data-action="closeSettings">${t('done')}</button></div>
+
+    ${section(t('theme'))}
+    ${segmented([['dark', t('dark')], ['light', t('light')]], prefs.theme, 'setTheme')}
+
+    <div class="owner-only">
+      ${section(t('cycleWeek'))}
+      ${segmented(t('weeks').map((name, i) => [String(i), name]), String(week), 'setWeek')}
+      <p class="note">${t('cycleNote')}</p>
+
+      ${section(t('water'))}
+      <div class="card"><div class="row plain">
+        <span class="row-main">${t('waterGoal')}</span>
+        <input class="field" type="number" inputmode="numeric" step="250" data-input="waterGoal" value="${store.data.waterGoal}">
+      </div></div>
+
+      ${section(t('mySupplements'))}
+      <div class="card">
+        ${supplements}
+        <div class="form">
+          <input id="supp-name" placeholder="${t('name')}">
+          <div class="split">
+            <input id="supp-dose" placeholder="${t('dose')}">
+            <select id="supp-time">${TIMES.map(k => `<option value="${k}">${timeName(k)}</option>`).join('')}</select>
+          </div>
+          <button class="btn" data-action="addSupplement">${t('add')}</button>
+        </div>
+      </div>
+    </div>
+
+    ${section(t('sync'))}
+    <div class="card">
+      <div class="row plain">
+        <span class="status-dot ${dot}"></span><span class="row-main">${status}</span>
+        ${prefs.syncKey ? `<button class="link" data-action="disconnect">${t('disconnect')}</button>` : ''}
+      </div>
+      ${syncForm}
+    </div>
+
+    <div class="owner-only">
+      ${section(t('backup'))}
+      <div class="card">
+        <button class="row plain tappable" style="width:100%;color:var(--accent)" data-action="exportBackup">${t('saveBackup')}</button>
+        <label class="row plain tappable" style="color:var(--accent)">${t('restoreBackup')}<input type="file" accept=".json,application/json" data-input="backup" hidden></label>
+      </div>
+    </div>`;
+}
