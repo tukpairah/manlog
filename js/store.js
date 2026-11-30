@@ -105,8 +105,11 @@ function schedulePush() {
   pushTimer = setTimeout(push, 700);
 }
 
-/** Забрать данные с сервера. Владелец получает более свежую версию, зритель — всегда серверную. */
-export async function pull() {
+/**
+ * Забрать данные с сервера. Владелец получает более свежую версию, зритель — всегда серверную.
+ * preferRemote: при первом подключении нового устройства облако главнее, чтобы пустой журнал не затёр настоящий.
+ */
+export async function pull(preferRemote = false) {
   if (!prefs.syncKey) return 'off';
   try {
     const { role, data: remote } = await request('GET');
@@ -119,7 +122,7 @@ export async function pull() {
     if (role === 'viewer') {
       if (remote) store.data = normalize(remote);
       saveLocal();
-    } else if (remote && remoteTime > localTime) {
+    } else if (remote && (preferRemote || remoteTime > localTime)) {
       store.data = normalize(remote);
       saveLocal();
     } else if (!remote || localTime > remoteTime) {
@@ -136,7 +139,7 @@ export async function connect(code) {
   prefs.syncKey = code;
   prefs.role = null;
   savePrefs();
-  const state = await pull();
+  const state = await pull(true);
   if (state === 'wrong') disconnect();
   return state;
 }
