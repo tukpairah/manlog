@@ -1,5 +1,5 @@
 // Офлайн-режим: сначала сеть, при её отсутствии — сохранённая копия.
-const CACHE = 'manlog-v3';
+const CACHE = 'manlog-v4';
 const FILES = [
   './',
   './index.html',
@@ -14,6 +14,7 @@ const FILES = [
   './js/icons.js',
   './js/snow.js',
   './js/utils.js',
+  './favicon.ico',
   './icon-32.png',
   './icon-180.png',
   './icon-192.png',
