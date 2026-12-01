@@ -212,6 +212,20 @@ h1 {
 .weight input::placeholder { color: var(--muted); font-weight: 400; }
 .weight input:focus { box-shadow: 0 0 0 2px var(--accent); }
 
+/* Режим «Изменить»: красный минус слева, как в списках iOS */
+.minus {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #d0594a;
+  color: #fff;
+  font-size: 18px;
+  line-height: 1;
+}
+
 /* ---------- Переключатели ---------- */
 
 .segmented { display: flex; padding: 3px; border-radius: 16px; }

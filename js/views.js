@@ -1,14 +1,14 @@
 // Экраны приложения. Каждая функция возвращает HTML-строку.
 import { pad, toISO, fromISO, addDays, weekday, mondayOf, todayISO, lastDays, average, capitalize, escapeHTML as esc, sleepMinutes } from './utils.js';
 import { t, pick, getLang, formatNumber, formatDateLong, formatDateShort, formatDuration, formatDurationShort, formatLiters } from './i18n.js';
-import { EXERCISES, PROGRAM, prescription } from './program.js';
-import { prefs, store, isViewer, cycleWeek, weightOn, weightBefore, weightsForWeek, isDone, trainedOn, waterOn, supplementsOn, suppTaken } from './store.js';
+import { EXERCISES, PROGRAM, planFor, prescription } from './program.js';
+import { prefs, store, isViewer, cycleWeek, weightOn, weightBefore, weightsForWeek, isDone, exercisesOn, trainedOn, waterOn, supplementsOn, suppTaken } from './store.js';
 import { lineChart, barChart, sparkline, ring } from './charts.js';
 import { icon } from './icons.js';
 
 const TIMES = ['morning', 'pre', 'post', 'evening', 'bed'];
 const timeName = key => t('times')[Math.max(0, TIMES.indexOf(key))];
-const exerciseName = id => pick(EXERCISES[id]);
+const exerciseName = id => (EXERCISES[id] ? pick(EXERCISES[id]) : store.data.customExercises?.[id] ?? id);
 const signed = (n, unit) => `${n >= 0 ? '+' : '−'}${formatNumber(Math.abs(n))} ${unit}`;
 
 /* ---------- Общие части ---------- */
@@ -56,24 +56,40 @@ function prescriptionText(exercise, week) {
 export function workoutView(ui) {
   const now = new Date();
   const date = toISO(addDays(mondayOf(now), ui.day));
-  const week = cycleWeek();
-  const day = PROGRAM[ui.day];
+  const plan = planFor(date);
+  const list = exercisesOn(date, plan);
+  // дома и в добавленных вручную упражнениях недели цикла не действуют
+  const week = plan && !plan.home ? cycleWeek() : null;
+
+  const title = plan ? pick(plan.title) : list.length ? t('workout') : t('rest');
+  const subtitle = plan?.home ? t('homeEveryDay') : week != null ? t('weekOf')(week + 1, t('weeks')[week]) : '';
 
   const dayPicker = `
     <div class="segmented">
       ${t('days').map((name, i) => `<button class="${i === ui.day ? 'sel' : ''} ${i === weekday(now) ? 'today' : ''}" data-action="pickDay" data-day="${i}">${name}</button>`).join('')}
     </div>`;
 
+  const editButton = `<button class="link owner-only" style="padding:0" data-action="toggleEdit">${ui.editing ? t('done') : t('edit')}</button>`;
+  const doneCount = list.filter(e => isDone(e.id, date)).length;
   const head = `
-    <h1>${day ? esc(pick(day.title)) : t('rest')}</h1>
-    <p class="sub">${t('weekOf')(week + 1, t('weeks')[week])}</p>
-    ${dayPicker}`;
+    <h1>${esc(title)}</h1>
+    <p class="sub">${subtitle}</p>
+    ${dayPicker}
+    ${section(list.length ? `${t('exercises')} · ${doneCount} ${t('of')} ${list.length}` : t('exercises'), editButton)}`;
 
-  if (!day) return `${head}<p class="note" style="margin:16px 4px">${t('restNote')}</p>`;
-
-  const doneCount = day.exercises.filter(e => isDone(e.id, date)).length;
-  const rows = day.exercises.map(exercise => {
+  const plannedIds = new Set((plan?.exercises || []).map(e => e.id));
+  const rows = list.map(exercise => {
     const { id } = exercise;
+    const text = prescriptionText(exercise, plannedIds.has(id) ? week : null);
+
+    if (ui.editing) {
+      return `
+        <div class="row">
+          <button class="minus" data-action="removeExercise" data-id="${id}" data-date="${date}" aria-label="−">−</button>
+          <div class="row-main"><span>${esc(exerciseName(id))}</span><small>${text}</small></div>
+        </div>`;
+    }
+
     const weight = weightOn(id, date);
     const previous = weightBefore(id, date);
     const hint = previous != null && weight == null ? ` · ${t('last')} ${formatNumber(previous)}` : '';
@@ -82,7 +98,7 @@ export function workoutView(ui) {
       action: 'toggleExercise',
       attrs: `data-id="${id}" data-date="${date}"`,
       title: esc(exerciseName(id)),
-      subtitle: prescriptionText(exercise, week) + hint,
+      subtitle: text + hint,
       trailing: `
         <label class="weight">
           <input type="number" inputmode="decimal" step="0.5" data-input="weight" data-id="${id}" data-date="${date}"
@@ -91,7 +107,20 @@ export function workoutView(ui) {
     });
   });
 
-  return `${head}${section(t('exercises'), `${doneCount} ${t('of')} ${day.exercises.length}`)}<div class="card">${rows.join('')}</div>`;
+  const names = [...Object.values(EXERCISES).map(pick), ...Object.values(store.data.customExercises || {})];
+  const addForm = ui.editing ? `
+    <div class="form">
+      <input id="ex-name" list="ex-names" placeholder="${t('exercise')}" autocomplete="off">
+      <datalist id="ex-names">${[...new Set(names)].sort().map(n => `<option value="${esc(n)}">`).join('')}</datalist>
+      <div class="split">
+        <input id="ex-sets" type="number" inputmode="numeric" min="1" placeholder="${t('sets')}" value="3">
+        <input id="ex-reps" placeholder="${t('reps')}" value="10">
+      </div>
+      <button class="btn" data-action="addExercise" data-date="${date}">${t('addExercise')}</button>
+    </div>` : '';
+
+  if (!rows.length && !ui.editing) return `${head}<p class="note" style="margin:8px 16px">${t('noExercises')}</p>`;
+  return `${head}<div class="card">${rows.join('')}${addForm}</div>`;
 }
 
 /* ---------- Режим: вода, добавки, сон ---------- */
@@ -262,19 +291,23 @@ function liftsList(ui) {
   const week = ui.liftWeek ?? cycleWeek();
   const seen = new Set();
   const rows = [];
-  PROGRAM.forEach((day, dayIndex) => day.exercises.forEach(({ id }) => {
+  const ids = [];
+  PROGRAM.forEach((day, dayIndex) => day.exercises.forEach(({ id }) => ids.push([id, t('days')[dayIndex]])));
+  Object.keys(store.data.weights).forEach(id => ids.push([id, '']));
+  ids.forEach(([id, dayLabel]) => {
     if (seen.has(id)) return;
     seen.add(id);
     const entries = weightsForWeek(id, week);
     const last = entries.at(-1)?.w ?? null;
     const change = entries.length > 1 ? last - entries[0].w : null;
-    const meta = change != null
-      ? ` · <span class="${change >= 0 ? 'up' : 'down'}">${signed(change, t('kg'))}</span>`
-      : entries.length ? '' : ` · ${t('noEntries')}`;
+    const trend = change != null
+      ? `<span class="${change >= 0 ? 'up' : 'down'}">${signed(change, t('kg'))}</span>`
+      : entries.length ? '' : t('noEntries');
+    const meta = [dayLabel, trend].filter(Boolean).join(' · ');
 
     rows.push(`
       <div class="row plain tappable" data-action="toggleLift" data-id="${id}">
-        <div class="row-main"><span>${esc(exerciseName(id))}</span><small>${t('days')[dayIndex]}${meta}</small></div>
+        <div class="row-main"><span>${esc(exerciseName(id))}</span><small>${meta}</small></div>
         ${sparkline(entries)}
         <div class="value">${last != null ? `${formatNumber(last)} <small>${t('kg')}</small>` : '—'}</div>
       </div>`);
@@ -286,7 +319,7 @@ function liftsList(ui) {
           <button class="remove owner-only" data-action="removeLiftEntry" data-id="${id}" data-date="${e.d}" aria-label="×">×</button>
         </div>`).join('')}</div>`);
     }
-  }));
+  });
   const picker = `<div class="segmented" style="margin-bottom:10px">${t('weeks').map((name, i) =>
     `<button class="${i === week ? 'sel' : ''}" data-action="pickLiftWeek" data-week="${i}">${name}</button>`).join('')}</div>`;
   return `${section(t('lifts'))}${picker}<div class="card">${rows.join('')}</div>`;

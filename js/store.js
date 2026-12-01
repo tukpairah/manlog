@@ -49,6 +49,7 @@ const emptyData = () => ({
   water: {},       // { date: [ml, ml, …] }
   waterGoal: 3000,
   body: [],        // [{d, w}]
+  customExercises: {}, // { id: 'название' } — свои упражнения, добавленные вручную
   updatedAt: 0,
 });
 
@@ -198,6 +199,24 @@ export const setWeight = (id, date, value) => {
 export const session = date => (d().sessions[date] ??= { done: {} });
 
 export const isDone = (id, date) => Boolean(d().sessions[date]?.done?.[id]);
+
+/** Упражнения дня: план минус убранные плюс добавленные вручную. */
+export const exercisesOn = (date, plan) => {
+  const s = d().sessions[date];
+  const removed = new Set(s?.removed || []);
+  return [...(plan?.exercises || []).filter(e => !removed.has(e.id)), ...(s?.extra || [])];
+};
+
+export const addExerciseOn = (date, exercise) => {
+  (session(date).extra ??= []).push(exercise);
+};
+
+export const removeExerciseOn = (date, id) => {
+  const s = session(date);
+  if (s.extra?.some(e => e.id === id)) s.extra = s.extra.filter(e => e.id !== id);
+  else (s.removed ??= []).push(id);
+  if (s.done) delete s.done[id];
+};
 
 export const trainedOn = date => Object.values(d().sessions[date]?.done || {}).some(Boolean);
 

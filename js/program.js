@@ -1,4 +1,5 @@
 // Программа тренировок. Чтобы поменять упражнение, достаточно поправить этот файл.
+import { fromISO, weekday } from './utils.js';
 
 export const EXERCISES = {
   squat:     { ru: 'Присед со штангой',            en: 'Barbell squat',          fr: 'Squat à la barre' },
@@ -54,12 +55,25 @@ export const PROGRAM = [
   },
 ];
 
+/** С этой даты вместо зала — турник дома, каждый день. Чтобы вернуться в зал, поставь сюда дату возвращения в будущем. */
+export const HOME_FROM = '2026-12-02';
+
+export const HOME_DAY = {
+  title: { ru: 'Турник', en: 'Pull-up bar', fr: 'Barre de traction' },
+  home: true, // без недель цикла
+  exercises: [ex('pullup', 3, 'max')],
+};
+
+/** Базовый план на дату: зал по будням до HOME_FROM, дальше турник каждый день. null — день отдыха. */
+export const planFor = date => (date >= HOME_FROM ? HOME_DAY : PROGRAM[weekday(fromISO(date))] ?? null);
+
 /** Недели цикла по порядку. */
 export const WEEK = { HEAVY: 0, VOLUME: 1, PUMP: 2, DELOAD: 3 };
 
 /** Подходы и повторы с учётом недели цикла. */
 export function prescription({ sets, reps, compound }, week) {
   const isMax = reps === 'max';
+  if (week == null) return { sets, reps };
   if (week === WEEK.HEAVY && compound && !isMax) return { sets, reps: '4–6' };
   if (week === WEEK.PUMP) return compound ? { sets: 3, reps: '12–15' } : { sets, reps: '15–20' };
   if (week === WEEK.DELOAD) return { sets: Math.ceil(sets / 2), reps, lighter: true };

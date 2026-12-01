@@ -3,8 +3,9 @@ import { todayISO, toISO, fromISO, weekday, upsertEntry, parseNumber } from './u
 import { LANGS, t, setLang } from './i18n.js';
 import {
   prefs, savePrefs, isViewer, store, commit, replaceData, pull, connect, disconnect,
-  setCycleWeek, weightOn, weightBefore, setWeight, session,
+  setCycleWeek, weightOn, weightBefore, setWeight, session, exercisesOn, addExerciseOn, removeExerciseOn,
 } from './store.js';
+import { EXERCISES, planFor } from './program.js';
 import { TABS, header, nav, workoutView, dailyView, progressView, settingsView } from './views.js';
 import { createSnow } from './snow.js';
 
@@ -21,6 +22,7 @@ const ui = {
   suppDate: todayISO(),     // день, открытый в списке добавок
   suppMonth: todayISO().slice(0, 8) + '01', // месяц в календаре добавок
   liftWeek: null,           // тип недели в истории весов (null — текущая)
+  editing: false,           // режим «Изменить» на вкладке «Тренировка»
   renderedTab: null,
 };
 
@@ -74,6 +76,18 @@ function toast(message) {
   toastTimer = setTimeout(() => el.classList.remove('on'), 1600);
 }
 
+/** Найти упражнение по названию на любом языке или завести своё. */
+function exerciseIdFor(name) {
+  const key = name.toLowerCase();
+  const known = Object.entries(EXERCISES).find(([, names]) => Object.values(names).some(n => n.toLowerCase() === key));
+  if (known) return known[0];
+  const custom = Object.entries(store.data.customExercises).find(([, n]) => n.toLowerCase() === key);
+  if (custom) return custom[0];
+  const id = `c${Date.now().toString(36)}`;
+  store.data.customExercises[id] = name;
+  return id;
+}
+
 /* ---------- Действия по касанию ---------- */
 // Каждое действие получает кнопку, на которую нажали. Вернуть false — не перерисовывать.
 
@@ -86,7 +100,28 @@ const actions = {
     window.scrollTo(0, 0);
     return false;
   },
-  pickDay(el) { ui.day = Number(el.dataset.day); },
+  pickDay(el) { ui.day = Number(el.dataset.day); ui.editing = false; },
+  toggleEdit() { ui.editing = !ui.editing; },
+
+  removeExercise(el) {
+    removeExerciseOn(el.dataset.date, el.dataset.id);
+    commit();
+  },
+
+  addExercise(el) {
+    const { date } = el.dataset;
+    const name = $('#ex-name').value.trim();
+    if (!name) { toast(t('enterName')); return false; }
+    const id = exerciseIdFor(name);
+    const day = exercisesOn(date, planFor(date));
+    if (day.some(e => e.id === id)) { toast(t('alreadyAdded')); return false; }
+    addExerciseOn(date, {
+      id,
+      sets: Math.max(1, parseInt($('#ex-sets').value, 10) || 3),
+      reps: $('#ex-reps').value.trim() || '10',
+    });
+    commit();
+  },
   openSettings() { ui.settingsOpen = true; },
   closeSettings() { ui.settingsOpen = false; },
 
@@ -178,7 +213,7 @@ const actions = {
 
 // Действия, которые меняют журнал: в режиме просмотра они недоступны.
 const WRITE_ACTIONS = new Set([
-  'toggleExercise', 'removeLiftEntry', 'addWater', 'undoWater', 'toggleSupplement', 'saveSleep',
+  'toggleExercise', 'removeLiftEntry', 'toggleEdit', 'removeExercise', 'addExercise', 'addWater', 'undoWater', 'toggleSupplement', 'saveSleep',
   'logBodyWeight', 'setWeek', 'addSupplement', 'removeSupplement', 'exportBackup',
 ]);
 
