@@ -336,7 +336,8 @@ const isEditing = () => document.activeElement?.matches('input, select');
 async function sync() {
   if (!prefs.syncKey) return;
   const before = `${prefs.role}|${store.syncState}`;
-  await pull();
+  const state = await pull();
+  if (state === 'wrong') { toast(t('wrongCode')); refresh(); return; } // например, ошибка в коде из ссылки
   const after = `${prefs.role}|${store.syncState}`;
   if ((store.changed || before !== after) && !isEditing()) refresh();
 }
