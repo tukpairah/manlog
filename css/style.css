@@ -334,6 +334,7 @@ button, .row.tappable { transition: transform .2s ease, background-color .2s, op
   color: var(--muted);
 }
 .tabs button.sel { color: var(--text); }
+.tabs button.locked { opacity: .3; }
 
 /* Подложка выбранной вкладки плавно переезжает */
 .tabs .bubble {

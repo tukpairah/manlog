@@ -41,6 +41,7 @@ function render() {
   document.body.classList.toggle('read-only', isViewer());
   $('meta[name="theme-color"]').content = prefs.theme === 'dark' ? '#171615' : '#f3efe8';
 
+  if (examCountdown()) ui.tab = 'workout'; // остальные вкладки закрыты до конца экзаменов
   const animate = ui.tab !== ui.renderedTab;
   $('#view').innerHTML = `<div class="${animate ? 'fade-in' : ''}">${header()}${VIEWS[ui.tab](ui)}</div>`;
   ui.renderedTab = ui.tab;
@@ -53,7 +54,10 @@ function render() {
     tabBar.dataset.lang = prefs.lang;
   }
   tabBar.style.setProperty('--tab', TABS.indexOf(ui.tab));
-  tabBar.querySelectorAll('button').forEach(b => b.classList.toggle('sel', b.dataset.tab === ui.tab));
+  tabBar.querySelectorAll('button').forEach(b => {
+    b.classList.toggle('sel', b.dataset.tab === ui.tab);
+    b.classList.toggle('locked', Boolean(examCountdown()) && b.dataset.tab !== 'workout');
+  });
   $('#sheet').hidden = !ui.settingsOpen;
   if (ui.settingsOpen) $('#panel').innerHTML = settingsView();
 
@@ -93,6 +97,8 @@ function exerciseIdFor(name) {
 
 const actions = {
   tab(el) {
+    // во время подготовки к экзаменам открыта только первая вкладка
+    if (examCountdown() && el.dataset.tab !== 'workout') { toast(t('examLocked')); return false; }
     ui.tab = el.dataset.tab;
     ui.openLift = null;
     ui.sleepDraft = null;
