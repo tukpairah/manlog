@@ -1,13 +1,14 @@
-// Линейные иконки 24×24.
+// Иконки в игровом стиле: залитые фигуры с толстым тёмным контуром.
 
 const PATHS = {
-  more: '<circle cx="12" cy="12" r="9"/><path d="M8 12h.01M12 12h.01M16 12h.01" stroke-width="2.6"/>',
-  snow: '<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 6.8l2.5-2.3M9.5 19.5 12 17.2l2.5 2.3"/>',
-  check: '<path d="M6 12.5l3.8 3.8L18 8"/>',
-  dumbbell: '<path d="M6.5 7v10M3.5 9.5v5M17.5 7v10M20.5 9.5v5M6.5 12h11"/>',
-  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/>',
-  chart: '<path d="M4 19.5h16M5 15l4.5-5 3.5 3 6-7"/>',
+  more: '<circle cx="12" cy="12" r="9.5" fill="var(--gold)"/><circle cx="8" cy="12" r="1.6" fill="var(--ink)" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="var(--ink)" stroke="none"/><circle cx="16" cy="12" r="1.6" fill="var(--ink)" stroke="none"/>',
+  snow: '<path d="M12 2.5v19M3.8 7.2l16.4 9.6M3.8 16.8l16.4-9.6" stroke-width="3.2"/><path d="M12 2.5v19M3.8 7.2l16.4 9.6M3.8 16.8l16.4-9.6" stroke="#fff" stroke-width="1.4"/>',
+  check: '<path d="M5.5 12.5l4 4L18.5 7.5" stroke-width="3.4"/>',
+  dumbbell: '<rect x="1.5" y="8" width="3.5" height="8" rx="1.5" fill="var(--gold)"/><rect x="4.5" y="5.5" width="4" height="13" rx="1.8" fill="var(--gold)"/><rect x="15.5" y="5.5" width="4" height="13" rx="1.8" fill="var(--gold)"/><rect x="19" y="8" width="3.5" height="8" rx="1.5" fill="var(--gold)"/><rect x="8.5" y="10.5" width="7" height="3" fill="#fff"/>',
+  drop: '<path d="M12 2.5c3.6 4.3 7 8 7 12a7 7 0 0 1-14 0c0-4 3.4-7.7 7-12z" fill="#4fc3f7"/><path d="M9 14.5a3 3 0 0 0 2.5 3" stroke="#fff" stroke-width="1.8"/>',
+  trophy: '<path d="M7 3.5h10v5a5 5 0 0 1-10 0z" fill="var(--gold)"/><path d="M7 5H3.5a3.5 3.5 0 0 0 3.8 4M17 5h3.5a3.5 3.5 0 0 1-3.8 4" fill="none"/><path d="M10.5 13.5h3v3.5h-3z" fill="var(--gold)"/><rect x="7" y="17" width="10" height="3.5" rx="1" fill="var(--gold)"/>',
+  hourglass: '<path d="M6 2.5h12M6 21.5h12" stroke-width="3"/><path d="M7 2.5c0 5 5 6.5 5 9.5s-5 4.5-5 9.5h10c0-5-5-6.5-5-9.5s5-4.5 5-9.5z" fill="#fff"/><path d="M9.5 19.5c.8-2.2 2.5-3 2.5-3s1.7.8 2.5 3z" fill="var(--gold)" stroke="none"/>',
 };
 
-export const icon = (name, size = 24, stroke = 1.7) =>
-  `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="${stroke}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PATHS[name]}</svg>`;
+export const icon = (name, size = 24, stroke = 2.4) =>
+  `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="var(--ink)" stroke-width="${stroke}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PATHS[name]}</svg>`;

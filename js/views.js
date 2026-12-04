@@ -1,7 +1,7 @@
 // Экраны приложения. Каждая функция возвращает HTML-строку.
 import { pad, toISO, fromISO, addDays, weekday, mondayOf, todayISO, lastDays, average, capitalize, escapeHTML as esc, sleepMinutes } from './utils.js';
 import { t, pick, getLang, formatNumber, formatDateLong, formatDateShort, formatDuration, formatDurationShort, formatLiters } from './i18n.js';
-import { EXERCISES, PROGRAM, planFor, prescription } from './program.js';
+import { EXERCISES, PROGRAM, EXAMS_UNTIL, planFor, prescription } from './program.js';
 import { prefs, store, isViewer, cycleWeek, weightOn, weightBefore, weightsForWeek, isDone, exercisesOn, trainedOn, waterOn, supplementsOn, suppTaken } from './store.js';
 import { lineChart, barChart, sparkline, ring } from './charts.js';
 import { icon } from './icons.js';
@@ -27,7 +27,7 @@ export function header() {
 }
 
 export const TABS = ['workout', 'daily', 'progress'];
-const TAB_ICONS = { workout: 'dumbbell', daily: 'sun', progress: 'chart' };
+const TAB_ICONS = { workout: 'dumbbell', daily: 'drop', progress: 'trophy' };
 
 /** Нижняя панель строится один раз на язык: так пузырь выбранной вкладки может плавно перетекать. */
 export function nav() {
@@ -53,7 +53,30 @@ function prescriptionText(exercise, week) {
   return `${p.sets}×${reps}${p.lighter ? ` · ${t('lighter')}` : ''}`;
 }
 
+/** Сколько осталось до конца подготовки: [дни, часы, минуты, секунды] или null, если время вышло. */
+export function examCountdown(now = Date.now()) {
+  const left = Math.max(0, Math.floor((Date.parse(EXAMS_UNTIL) - now) / 1000));
+  if (!left) return null;
+  return [Math.floor(left / 86400), Math.floor(left / 3600) % 24, Math.floor(left / 60) % 60, left % 60];
+}
+
+/** Экран подготовки к экзаменам с обратным отсчётом. */
+function examView() {
+  const parts = examCountdown();
+  const labels = ['examDays', 'examHours', 'examMinutes', 'examSeconds'];
+  const units = parts.map((n, i) => `
+    <div class="cd-unit"><b data-countdown="${i}">${pad(n)}</b><small>${t(labels[i])}</small></div>`).join('');
+  return `
+    <div class="exam card">
+      <span class="badge">${icon('hourglass', 22)} ${t('examBadge')}</span>
+      <h1>${t('examTitle')}</h1>
+      <p class="exam-text">${t('examText')}</p>
+      <div class="countdown">${units}</div>
+    </div>`;
+}
+
 export function workoutView(ui) {
+  if (examCountdown()) return examView();
   const now = new Date();
   const date = toISO(addDays(mondayOf(now), ui.day));
   const plan = planFor(date);

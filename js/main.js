@@ -6,7 +6,7 @@ import {
   setCycleWeek, weightOn, weightBefore, setWeight, session, exercisesOn, addExerciseOn, removeExerciseOn,
 } from './store.js';
 import { EXERCISES, planFor } from './program.js';
-import { TABS, header, nav, workoutView, dailyView, progressView, settingsView } from './views.js';
+import { TABS, header, nav, workoutView, dailyView, progressView, settingsView, examCountdown } from './views.js';
 import { createSnow } from './snow.js';
 
 const $ = selector => document.querySelector(selector);
@@ -39,7 +39,7 @@ function render() {
   root.dataset.theme = prefs.theme;
   root.lang = prefs.lang;
   document.body.classList.toggle('read-only', isViewer());
-  $('meta[name="theme-color"]').content = prefs.theme === 'dark' ? '#0f1d16' : '#f2ece0';
+  $('meta[name="theme-color"]').content = prefs.theme === 'dark' ? '#123d2c' : '#1f9d63';
 
   const animate = ui.tab !== ui.renderedTab;
   $('#view').innerHTML = `<div class="${animate ? 'fade-in' : ''}">${header()}${VIEWS[ui.tab](ui)}</div>`;
@@ -349,6 +349,15 @@ document.addEventListener('visibilitychange', () => {
 });
 window.addEventListener('online', sync);
 setInterval(() => { if (!document.hidden) sync(); }, SYNC_EVERY);
+
+// Обратный отсчёт до конца экзаменов: обновляем только цифры, без перерисовки экрана.
+setInterval(() => {
+  const cells = document.querySelectorAll('[data-countdown]');
+  if (!cells.length) return;
+  const parts = examCountdown();
+  if (!parts) { refresh(); return; } // время вышло — показываем обычную тренировку
+  cells.forEach(cell => { cell.textContent = String(parts[cell.dataset.countdown]).padStart(2, '0'); });
+}, 1000);
 
 render();
 sync();
