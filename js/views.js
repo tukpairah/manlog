@@ -19,8 +19,8 @@ export function header() {
       <span>${capitalize(formatDateLong(new Date()))}</span>
       <div class="top-actions">
         <button class="lang-btn" data-action="cycleLang" aria-label="${t('language')}">${getLang().toUpperCase()}</button>
-        <button class="icon-btn ${prefs.snow ? '' : 'off'}" data-action="toggleSnow" aria-label="${t('snow')}">${icon('snow', 21, 1.6)}</button>
-        <button class="icon-btn" data-action="openSettings" aria-label="${t('settings')}">${icon('more', 24, 1.6)}</button>
+        <button class="icon-btn ${prefs.snow ? '' : 'off'}" data-action="toggleSnow" aria-label="${t('snow')}">${icon('snow', 18, 1.6)}</button>
+        <button class="icon-btn" data-action="openSettings" aria-label="${t('settings')}">${icon('more', 20, 1.6)}</button>
       </div>
     </div>
     ${isViewer() ? `<p class="banner">${t('viewing')}</p>` : ''}`;
@@ -68,7 +68,7 @@ function examView() {
     <div class="cd-unit"><b data-countdown="${i}">${pad(n)}</b><small>${t(labels[i])}</small></div>`).join('');
   return `
     <div class="exam card">
-      <span class="badge">${icon('hourglass', 22)} ${t('examBadge')}</span>
+      <span class="badge">${icon('hourglass', 14, 1.8)} ${t('examBadge')}</span>
       <h1>${t('examTitle')}</h1>
       <p class="exam-text">${t('examText')}</p>
       <div class="countdown">${units}</div>

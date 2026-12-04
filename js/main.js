@@ -39,7 +39,7 @@ function render() {
   root.dataset.theme = prefs.theme;
   root.lang = prefs.lang;
   document.body.classList.toggle('read-only', isViewer());
-  $('meta[name="theme-color"]').content = prefs.theme === 'dark' ? '#123d2c' : '#1f9d63';
+  $('meta[name="theme-color"]').content = prefs.theme === 'dark' ? '#171615' : '#f3efe8';
 
   const animate = ui.tab !== ui.renderedTab;
   $('#view').innerHTML = `<div class="${animate ? 'fade-in' : ''}">${header()}${VIEWS[ui.tab](ui)}</div>`;
