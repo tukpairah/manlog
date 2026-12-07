@@ -4,6 +4,7 @@ import { t, pick, getLang, formatNumber, formatDateLong, formatDateShort, format
 import { EXERCISES, PROGRAM, EXAMS_UNTIL, planFor, prescription } from './program.js';
 import { prefs, store, isViewer, cycleWeek, weightOn, weightBefore, weightsForWeek, isDone, exercisesOn, trainedOn, waterOn, supplementsOn, suppTaken } from './store.js';
 import { lineChart, barChart, sparkline, ring } from './charts.js';
+import { ADVENT_UNTIL, LETTERS, adventActive, adventDays } from './advent.js';
 import { icon } from './icons.js';
 
 const TIMES = ['morning', 'pre', 'post', 'evening', 'bed'];
@@ -27,13 +28,17 @@ export function header() {
     ${isViewer() ? `<p class="banner">${t('viewing')}</p>` : ''}`;
 }
 
-export const TABS = ['workout', 'daily', 'progress'];
-const TAB_ICONS = { workout: 'dumbbell', daily: 'drop', progress: 'trophy' };
+const BASE_TABS = ['workout', 'daily', 'progress'];
+/** Вкладки внизу; адвент-календарь — временная четвёртая. */
+// Для неё вкладка появляется только когда готово хотя бы одно письмо.
+const showAdvent = () => adventActive() && (!isViewer() || Object.keys(LETTERS).length > 0);
+export const tabs = () => (showAdvent() ? [...BASE_TABS, 'advent'] : BASE_TABS);
+const TAB_ICONS = { workout: 'dumbbell', daily: 'drop', progress: 'trophy', advent: 'gift' };
 
 /** Нижняя панель строится один раз на язык: так пузырь выбранной вкладки может плавно перетекать. */
 export function nav() {
-  const buttons = TABS.map((key, i) =>
-    `<button data-action="tab" data-tab="${key}">${icon(TAB_ICONS[key], 24, 1.6)}<span>${t('tabs')[i]}</span></button>`);
+  const buttons = tabs().map((key, i) =>
+    `<button data-action="tab" data-tab="${key}">${icon(TAB_ICONS[key], 24, 1.6)}${key === 'advent' ? '<i class="dot"></i>' : ''}<span>${t('tabs')[i]}</span></button>`);
   return `<span class="bubble" aria-hidden="true"></span>${buttons.join('')}`;
 }
 
@@ -352,6 +357,60 @@ function liftsList(ui) {
 export function progressView(ui) {
   const days = lastDays(30);
   return `<h1>${t('progress')}</h1><p class="sub"></p>${bodyCard()}${monthTiles(days)}${trendCharts(days)}${liftsList(ui)}`;
+}
+
+/* ---------- Адвент-календарь ---------- */
+
+/** Завёрнутый подарок: коробка, крышка, лента и бант. Рисуется один раз и анимируется при открытии. */
+// Подарок: красная коробка, кремовые ленты крестом, бант сверху, число дня на перекрестье.
+const giftSvg = day => `
+  <svg class="gift-art" viewBox="0 0 100 100" aria-hidden="true">
+    <g class="envelope"><rect x="30" y="26" width="40" height="28" rx="4"/><path d="M30 30l20 13 20-13"/></g>
+    <g class="tilt">
+      <g class="box">
+        <path class="side" d="M80 46L88 40V82L80 90z"/>
+        <rect class="front" x="16" y="44" width="66" height="46" rx="7"/>
+        <rect class="band" x="42" y="44" width="14" height="46"/>
+        <rect class="band" x="16" y="60" width="66" height="13"/>
+        <path class="shine" d="M22 52V64"/>
+        <text x="49" y="70.6">${day}</text>
+      </g>
+      <g class="lid">
+        <path class="side" d="M84 33L92 27V43L84 49z"/>
+        <path class="top" d="M14 33L22 27H92L84 33z"/>
+        <rect class="front" x="12" y="32" width="74" height="17" rx="6"/>
+        <rect class="band" x="41" y="32" width="16" height="17"/>
+        <path class="band" d="M41 33L49 27H65L57 33z"/>
+        <g class="bow">
+          <path d="M53 29C44 10 24 10 28 22S47 31 53 29z"/>
+          <path d="M53 29C60 9 82 10 78 22S59 31 53 29z"/>
+          <path class="tail" d="M50 30L42 40M56 30L63 40"/>
+          <ellipse cx="53" cy="28" rx="7" ry="5.5"/>
+        </g>
+      </g>
+    </g>
+  </svg>`;
+
+export function adventView(ui) {
+  const today = todayISO();
+  const daysLeft = Math.round((fromISO(ADVENT_UNTIL) - fromISO(today)) / 864e5);
+  const opened = new Set(prefs.advent || []);
+  const tiles = adventDays().map(date => {
+    const day = fromISO(date).getDate();
+    const state = date > today ? 'locked' : opened.has(date) ? 'opened' : LETTERS[date] ? 'ready' : 'waiting';
+    return `
+      <button class="gift ${state} ${date === ADVENT_UNTIL ? 'big' : ''}" data-action="openGift" data-date="${date}" aria-label="${day}">
+        <img class="gift-img" src="./advent/${state === 'opened' ? 'gift-open' : 'gift'}.png" alt="" onerror="giftFallback(this)">
+        ${giftSvg(day)}
+        <span class="gift-num">${day}</span>
+      </button>`;
+  }).join('');
+  return `
+    <div class="advent">
+      <h1>${t('adventTitle')}</h1>
+      <p class="sub">${t('adventSub')(daysLeft)}</p>
+      <div class="gift-grid">${tiles}</div>
+    </div>`;
 }
 
 /* ---------- Настройки ---------- */

@@ -6,7 +6,8 @@ import {
   setCycleWeek, weightOn, weightBefore, setWeight, session, exercisesOn, addExerciseOn, removeExerciseOn,
 } from './store.js';
 import { EXERCISES, planFor } from './program.js';
-import { TABS, header, nav, workoutView, dailyView, progressView, settingsView, examCountdown } from './views.js';
+import { tabs, header, nav, workoutView, dailyView, progressView, settingsView, adventView, examCountdown } from './views.js';
+import { LETTERS } from './advent.js';
 import { createSnow } from './snow.js';
 
 const $ = selector => document.querySelector(selector);
@@ -26,7 +27,10 @@ const ui = {
   renderedTab: null,
 };
 
-const VIEWS = { workout: workoutView, daily: dailyView, progress: progressView };
+const VIEWS = { workout: workoutView, daily: dailyView, progress: progressView, advent: adventView };
+
+// Во время подготовки к экзаменам открыты только первая вкладка и адвент-календарь.
+const OPEN_DURING_EXAMS = ['workout', 'advent'];
 
 // сугроб лежит у нижнего края экрана и просвечивает сквозь стеклянную панель
 const snow = createSnow($('#snow'), () => 0);
@@ -39,9 +43,10 @@ function render() {
   root.dataset.theme = prefs.theme;
   root.lang = prefs.lang;
   document.body.classList.toggle('read-only', isViewer());
+  document.body.classList.toggle('advent-mode', ui.tab === 'advent');
   $('meta[name="theme-color"]').content = prefs.theme === 'dark' ? '#0e1c15' : '#f2ebdd';
 
-  if (examCountdown()) ui.tab = 'workout'; // остальные вкладки закрыты до конца экзаменов
+  if (!tabs().includes(ui.tab) || (examCountdown() && !OPEN_DURING_EXAMS.includes(ui.tab))) ui.tab = 'workout';
   const animate = ui.tab !== ui.renderedTab;
   $('#view').innerHTML = `<div class="${animate ? 'fade-in' : ''}">${header()}${VIEWS[ui.tab](ui)}</div>`;
   ui.renderedTab = ui.tab;
@@ -49,14 +54,18 @@ function render() {
   if (isViewer()) document.querySelectorAll('#view input, #view select').forEach(el => (el.disabled = true));
 
   const tabBar = $('#nav');
-  if (tabBar.dataset.lang !== prefs.lang) {
+  const navKey = `${prefs.lang}|${tabs().length}`;
+  if (tabBar.dataset.key !== navKey) {
     tabBar.innerHTML = nav();
-    tabBar.dataset.lang = prefs.lang;
+    tabBar.dataset.key = navKey;
   }
-  tabBar.style.setProperty('--tab', TABS.indexOf(ui.tab));
+  tabBar.style.setProperty('--tabs', tabs().length);
+  tabBar.style.setProperty('--tab', tabs().indexOf(ui.tab));
+  const todayLetter = LETTERS[todayISO()] && !(prefs.advent || []).includes(todayISO());
+  tabBar.classList.toggle('has-new', Boolean(todayLetter));
   tabBar.querySelectorAll('button').forEach(b => {
     b.classList.toggle('sel', b.dataset.tab === ui.tab);
-    b.classList.toggle('locked', Boolean(examCountdown()) && b.dataset.tab !== 'workout');
+    b.classList.toggle('locked', Boolean(examCountdown()) && !OPEN_DURING_EXAMS.includes(b.dataset.tab));
   });
   $('#sheet').hidden = !ui.settingsOpen;
   if (ui.settingsOpen) $('#panel').innerHTML = settingsView();
@@ -92,13 +101,51 @@ function exerciseIdFor(name) {
   return id;
 }
 
+/* ---------- Адвент-календарь ---------- */
+
+/** Искры и снежинки разлетаются из открытого подарка. */
+function burst(tile) {
+  for (let i = 0; i < 18; i++) {
+    const spark = document.createElement('i');
+    spark.className = 'spark-bit';
+    const angle = (Math.PI * 2 * i) / 18 + Math.random() * .3;
+    const distance = 50 + Math.random() * 60;
+    spark.style.setProperty('--dx', `${Math.cos(angle) * distance}px`);
+    spark.style.setProperty('--dy', `${Math.sin(angle) * distance - 30}px`);
+    spark.style.animationDelay = `${.25 + Math.random() * .15}s`;
+    tile.appendChild(spark);
+  }
+}
+
+const escapeText = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+
+/** Письмо дня поверх экрана. */
+function showLetter(date) {
+  const day = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long' }).format(fromISO(date));
+  const body = LETTERS[date].split('\n\n').map(p => `<p>${escapeText(p)}</p>`).join('');
+  $('#letter-card').innerHTML = `
+    <div class="letter-date">${day}</div>
+    <div class="letter-body">${body}</div>
+    <div class="letter-sign">— Rakhat</div>
+    <button class="btn" data-action="closeLetter">${t('close')}</button>`;
+  $('#letter').hidden = false;
+}
+
+/** Своя картинка подарка: advent/gift.png (и по желанию advent/gift-open.png для открытых).
+ *  Нет gift-open.png — берём gift.png; нет и его — рисуем запасной подарок. */
+window.giftFallback = img => {
+  if (img.src.includes('gift-open')) { img.src = './advent/gift.png'; return; }
+  img.closest('.gift').classList.add('no-img');
+  img.remove();
+};
+
 /* ---------- Действия по касанию ---------- */
 // Каждое действие получает кнопку, на которую нажали. Вернуть false — не перерисовывать.
 
 const actions = {
   tab(el) {
     // во время подготовки к экзаменам открыта только первая вкладка
-    if (examCountdown() && el.dataset.tab !== 'workout') { toast(t('examLocked')); return false; }
+    if (examCountdown() && !OPEN_DURING_EXAMS.includes(el.dataset.tab)) { toast(t('examLocked')); return false; }
     ui.tab = el.dataset.tab;
     ui.openLift = null;
     ui.sleepDraft = null;
@@ -215,6 +262,24 @@ const actions = {
   disconnect() { disconnect(); },
 
   exportBackup() { exportBackup(); return false; },
+
+  openGift(el) {
+    const { date } = el.dataset;
+    if (date > todayISO()) {
+      toast(t('adventLocked')(new Intl.DateTimeFormat(t('locale'), { day: 'numeric', month: 'long' }).format(fromISO(date))));
+      return false;
+    }
+    if (!LETTERS[date]) { toast(t('adventSoon')); return false; }
+    if (el.classList.contains('opened')) { showLetter(date); return false; }
+    // анимация: бант улетает, крышка поднимается, искры — и письмо
+    el.classList.add('opening');
+    burst(el);
+    prefs.advent = [...new Set([...(prefs.advent || []), date])];
+    savePrefs();
+    setTimeout(() => { refresh(); showLetter(date); }, 950);
+    return false;
+  },
+  closeLetter() { $('#letter').hidden = true; return false; },
 };
 
 // Действия, которые меняют журнал: в режиме просмотра они недоступны.
@@ -224,6 +289,7 @@ const WRITE_ACTIONS = new Set([
 ]);
 
 document.addEventListener('click', async event => {
+  if (event.target.id === 'letter') { $('#letter').hidden = true; return; }
   if (event.target.id === 'sheet') {
     ui.settingsOpen = false;
     render();
