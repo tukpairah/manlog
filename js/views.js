@@ -392,10 +392,27 @@ const giftSvg = day => `
   </svg>`;
 
 // Звёздное небо и луна: позиции фиксированы, чтобы не прыгали при перерисовке.
-const sky = `<div class="sky">${Array.from({ length: 46 }, (_, i) => {
-  const x = (i * 37.3) % 100, y = (i * 53.7) % 62, d = (i * .37) % 3;
-  return `<i style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;animation-delay:${d.toFixed(2)}s"></i>`;
-}).join('')}<svg class="moon" viewBox="0 0 44 44"><path d="M30 4A18 18 0 1 0 40 30A15 15 0 1 1 30 4z" fill="#fff1cc"/></svg></div>`;
+// Небо: звёзды рассыпаны хаотично, а среди них — созвездия, соединённые тонкими линиями.
+const rand = (seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647)(20260307);
+const CONSTELLATIONS = [
+  // Большая Медведица, Кассиопея, Орион: [left%, top%, width px, точки, связи]
+  [8, 6, 120, [[0, 20], [18, 22], [30, 30], [42, 34], [48, 50], [68, 54], [74, 36]], [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 3]]],
+  [72, 30, 90, [[0, 10], [15, 30], [30, 15], [45, 32], [62, 8]], [[0, 1], [1, 2], [2, 3], [3, 4]]],
+  [10, 58, 80, [[10, 0], [40, 4], [20, 30], [25, 32], [30, 34], [8, 62], [42, 60]], [[0, 2], [1, 4], [2, 3], [3, 4], [2, 5], [4, 6]]],
+];
+const sky = (() => {
+  let stars = '';
+  for (let i = 0; i < 70; i++) {
+    const x = rand() * 100, y = rand() * 100, size = 1 + rand() * 2.2, d = rand() * 4, dur = 2 + rand() * 4;
+    stars += `<i style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;width:${size.toFixed(1)}px;height:${size.toFixed(1)}px;opacity:${(.4 + rand() * .6).toFixed(2)};animation-delay:${d.toFixed(2)}s;animation-duration:${dur.toFixed(1)}s"></i>`;
+  }
+  const groups = CONSTELLATIONS.map(([l, t, w, pts, links]) => `
+    <svg class="constellation" style="left:${l}%;top:${t}%;width:clamp(${w}px, ${(w / 9).toFixed(1)}vw, ${w * 2}px)" viewBox="-4 -4 84 70">
+      ${links.map(([a, b]) => `<line x1="${pts[a][0]}" y1="${pts[a][1]}" x2="${pts[b][0]}" y2="${pts[b][1]}"/>`).join('')}
+      ${pts.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i % 3 ? 1.6 : 2.2}" style="animation-delay:${(i * .7) % 4}s"/>`).join('')}
+    </svg>`).join('');
+  return `<div class="sky">${stars}${groups}<svg class="moon" viewBox="0 0 44 44"><path d="M30 4A18 18 0 1 0 40 30A15 15 0 1 1 30 4z" fill="#fff1cc"/></svg></div>`;
+})();
 
 // Горы Алматы: дальний хребет, ближний хребет со снежными шапками, Кок-Тобе с телебашней.
 const ridge = (pts, fill, cap) => {
