@@ -395,7 +395,7 @@ const giftSvg = day => `
 const sky = `<div class="sky">${Array.from({ length: 46 }, (_, i) => {
   const x = (i * 37.3) % 100, y = (i * 53.7) % 62, d = (i * .37) % 3;
   return `<i style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;animation-delay:${d.toFixed(2)}s"></i>`;
-}).join('')}<div class="plane">✈️</div><svg class="moon" viewBox="0 0 44 44"><path d="M30 4A18 18 0 1 0 40 30A15 15 0 1 1 30 4z" fill="#fff1cc"/></svg></div>`;
+}).join('')}<svg class="moon" viewBox="0 0 44 44"><path d="M30 4A18 18 0 1 0 40 30A15 15 0 1 1 30 4z" fill="#fff1cc"/></svg></div>`;
 
 // Горы Алматы: дальний хребет, ближний хребет со снежными шапками, Кок-Тобе с телебашней.
 const ridge = (pts, fill, cap) => {
@@ -436,16 +436,10 @@ const signpost = () => `
     <div class="sign-arrow l">${t('cityKL')} · 5 087 km</div>
     <i class="sign-pole"></i>
     <span class="sign-cow">🐮</span>
-  </div>
-  <div class="memories" aria-hidden="true">
-    <span class="m-palm">🌴</span>
-    <span class="m-crepe">🥞</span>
-    <svg class="m-milo" viewBox="0 0 24 28"><path d="M9 7q-2-3 0-6M14 7q-2-3 0-6" fill="none" stroke="#fff4dc" stroke-width="1.4" stroke-linecap="round" opacity=".7"/><path d="M4 9h14l-1.5 16q0 2-2 2H7.5q-2 0-2-2z" fill="#2e8b3e" stroke="#1c1a3c" stroke-width="1.2"/><path d="M18 12q4 0 4 4t-4 4" fill="none" stroke="#2e8b3e" stroke-width="2"/><rect x="6" y="14" width="10" height="4" rx="1" fill="#f2c94c"/></svg>
-    <span class="m-paris">🗼</span>
   </div>`;
 
 // Самолётик летит слева направо — из Парижа в Актобе.
-const plane = `<div class="plane">✈️</div>`;
+const plane = ``;
 
 export function adventView(ui) {
   const today = todayISO();
@@ -467,7 +461,7 @@ export function adventView(ui) {
       <h1>${t('adventTitle')}</h1>
       <p class="sub">${t('adventSub')(daysLeft)} · ${t('adventTogether')(Math.round((fromISO(today) - fromISO('2026-03-07')) / 864e5))}</p>
       <div class="gift-grid">${tiles}</div>
-      <div class="scene">${mountains}${signpost()}</div>
+      <div class="scene"><div class="plane"><span class="banner">${t('adventNext')}</span><i class="rope"></i><span class="jet">✈️</span></div>${mountains}${signpost()}</div>
       <div class="ground"></div>
     </div>`;
 }
