@@ -7,14 +7,14 @@
 :root {
   --bg: #edeee3;            /* беж с зелёным оттенком */
   --card: #f7f7f0;
-  --fill: #e2e5d6;
+  --fill: #e1e7d6;
   --line: rgba(38, 51, 42, .10);
   --edge: rgba(38, 51, 42, .07);
   --text: #26332a;
   --muted: #7d8675;
-  --accent: #4f6d52;        /* тихий шалфейный зелёный */
+  --accent: #2f6b45;        /* насыщенный лесной зелёный */
   --accent-ink: #f7f7f0;
-  --up: #4f6d52;
+  --up: #2f6b45;
   --down: #a5624c;
   --snow: #a9b5a0;
   --drift: #ffffff;
@@ -25,14 +25,14 @@
 }
 
 :root[data-theme="dark"] {
-  --bg: #2b3a2f;            /* приглушённый зелёный, не чёрный */
-  --card: #34463a;
-  --fill: #3e5243;
+  --bg: #2a4d34;            /* богатый зелёный, но не тёмный */
+  --card: #33593d;
+  --fill: #3d6548;
   --line: rgba(236, 235, 221, .10);
   --edge: rgba(236, 235, 221, .06);
-  --text: #ecebdd;
-  --muted: #a9b3a0;
-  --accent: #c9e3c4;        /* мятный, как гантель на иконке */
+  --text: #f2f1e5;
+  --muted: #b6c8b0;
+  --accent: #d3eed5;        /* мятный, как гантель на иконке */
   --accent-ink: #203a24;
   --up: #bcd9ad;
   --down: #e2a48e;
