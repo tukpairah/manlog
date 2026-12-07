@@ -435,7 +435,6 @@ const signpost = () => `
     <div class="sign-arrow r">${t('cityAktobe')} · 1 687 km</div>
     <div class="sign-arrow l">${t('cityKL')} · 5 087 km</div>
     <i class="sign-pole"></i>
-    <span class="sign-cow">🐮</span>
   </div>`;
 
 // Самолётик летит слева направо — из Парижа в Актобе.

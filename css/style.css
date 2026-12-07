@@ -537,7 +537,6 @@ button, .row.tappable { transition: transform .2s ease, background-color .2s, op
 }
 .sign-arrow.l { clip-path: polygon(10px 0, 100% 0, 100% 100%, 10px 100%, 0 50%); padding-left: 14px; transform: translateX(-14px) rotate(-3deg); }
 .sign-arrow.r { clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 0 100%); padding-right: 14px; transform: translateX(14px) rotate(2deg); }
-.sign-cow { position: absolute; right: -54px; bottom: -6px; font-size: 26px; animation: sway 4s ease-in-out infinite; transform-origin: bottom center; }
 
 @media (min-width: 700px) {
   .gift-grid { width: 440px; gap: 28px 24px; }
