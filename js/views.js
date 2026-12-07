@@ -365,7 +365,7 @@ export function progressView(ui) {
 // Подарок: красная коробка, кремовые ленты крестом, бант сверху, число дня на перекрестье.
 const giftSvg = day => `
   <svg class="gift-art" viewBox="0 0 100 100" aria-hidden="true">
-    <g class="envelope"><rect x="30" y="26" width="40" height="28" rx="4"/><path d="M30 30l20 13 20-13"/></g>
+    <g class="envelope"><rect x="14" y="30" width="72" height="50" rx="6"/><path d="M14 36l36 24 36-24"/><path class="seal" d="M50 64c-3-4-9-2-8 2.5 1 3.5 8 7.5 8 7.5s7-4 8-7.5c1-4.5-5-6.5-8-2.5z"/></g>
     <g class="tilt">
       <g class="box">
         <path class="side" d="M80 46L88 40V82L80 90z"/>

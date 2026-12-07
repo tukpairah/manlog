@@ -443,7 +443,7 @@ button, .row.tappable { transition: transform .2s ease, background-color .2s, op
   box-shadow: 0 0 4px #fff; animation: twinkle 3s ease-in-out infinite;
 }
 @keyframes twinkle { 50% { opacity: .2; } }
-.moon { position: absolute; top: 74px; right: 22px; width: 44px; height: 44px; filter: drop-shadow(0 0 14px rgba(255, 236, 190, .6)); }
+.moon { position: absolute; top: calc(env(safe-area-inset-top) + 118px); right: 14px; width: 34px; height: 34px; filter: drop-shadow(0 0 14px rgba(255, 236, 190, .6)); }
 
 @keyframes bulb { 50% { opacity: .45; } }
 @keyframes sway { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
@@ -494,6 +494,7 @@ button, .row.tappable { transition: transform .2s ease, background-color .2s, op
   filter: drop-shadow(0 4px 3px rgba(80, 30, 0, .35)); transition: transform .6s cubic-bezier(.3, 1.4, .5, 1), opacity .5s; }
 .gift.big .gift-img { left: 32%; top: 18%; width: 36%; height: 68%; }
 .gift-art { width: 62%; height: 62%; overflow: visible; }
+.gift.opened .gift-art { width: 80%; height: 80%; }
 .gift:not(.no-img) .gift-art .box, .gift:not(.no-img) .gift-art .lid { display: none; }
 .gift-art path, .gift-art ellipse { stroke: var(--ink); stroke-width: 2.4; stroke-linejoin: round; }
 .gift-art .f-front, .gift-art .l-front { fill: #d8343c; }
@@ -514,8 +515,9 @@ button, .row.tappable { transition: transform .2s ease, background-color .2s, op
 
 /* Конверт в открытом окошке */
 .gift-art .envelope { opacity: 0; transform: translateY(20px); transition: opacity .4s .5s, transform .5s .5s cubic-bezier(.3, 1.4, .5, 1); }
-.gift-art .envelope rect { fill: #fff8ea; stroke: var(--ink); stroke-width: 2.2; }
-.gift-art .envelope path { fill: none; stroke: #c0392b; stroke-width: 2.2; }
+.gift-art .envelope rect { fill: #fff8ea; stroke: var(--ink); stroke-width: 2.6; }
+.gift-art .envelope .seal { fill: #e0485a; stroke: none; }
+.gift-art .envelope path { fill: none; stroke: #c0392b; stroke-width: 2.6; stroke-linejoin: round; }
 .gift.opened .envelope, .gift.opening .envelope { opacity: 1; transform: translateY(0); }
 
 /* Внизу — горы Алматы на всю ширину экрана */
