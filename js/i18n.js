@@ -228,7 +228,7 @@ const STRINGS = {
     saved: 'Enregistré',
     enterWeight: 'Entre un poids',
     enterName: 'Entre un nom',
-    viewing: 'Le carnet de Rakhat · lecture seule',
+    viewing: 'Le carnet de Рахат · lecture seule',
   },
 };
 
