@@ -39,7 +39,7 @@ function render() {
   root.dataset.theme = prefs.theme;
   root.lang = prefs.lang;
   document.body.classList.toggle('read-only', isViewer());
-  $('meta[name="theme-color"]').content = prefs.theme === 'dark' ? '#17382a' : '#edeee3';
+  $('meta[name="theme-color"]').content = prefs.theme === 'dark' ? '#0e1c15' : '#f2ebdd';
 
   if (examCountdown()) ui.tab = 'workout'; // остальные вкладки закрыты до конца экзаменов
   const animate = ui.tab !== ui.renderedTab;

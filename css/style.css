@@ -1,44 +1,44 @@
-/* ManLog — тихий зелёно-бежевый стиль.
-   Светлый беж с зелёным оттенком и мягкая приглушённо-зелёная тёмная версия. Тонкие линии, мягкие тени.
+/* ManLog — первая палитра old money.
+   Светлая тема: беж и тёмно-зелёный. Тёмная: почти чёрно-зелёный, бежевый текст, приглушённое золото.
    Cormorant Garamond для заголовков и цифр, Inter для текста. */
 
 /* ---------- Темы ---------- */
 
 :root {
-  --bg: #edeee3;            /* беж с зелёным оттенком */
-  --card: #f7f7f0;
-  --fill: #e1e7d6;
-  --line: rgba(38, 51, 42, .10);
-  --edge: rgba(38, 51, 42, .07);
-  --text: #26332a;
-  --muted: #7d8675;
-  --accent: #1f4d32;        /* глубокий лесной зелёный */
-  --accent-ink: #f7f7f0;
-  --up: #1f4d32;
-  --down: #a5624c;
-  --snow: #a9b5a0;
+  --bg: #f2ebdd;            /* светлый беж */
+  --card: #faf6ee;
+  --fill: #ebe2d0;
+  --line: rgba(27, 51, 38, .11);
+  --edge: rgba(27, 51, 38, .07);
+  --text: #1b3326;          /* тёмно-зелёный текст */
+  --muted: #6f6c5d;
+  --accent: #1f3d2d;
+  --accent-ink: #f2ebdd;
+  --up: #3f6b45;
+  --down: #9a5a3e;
+  --snow: #9fb3a5;
   --drift: #ffffff;
-  --shadow: 0 1px 2px rgba(38, 51, 42, .05), 0 8px 24px rgba(38, 51, 42, .06);
+  --shadow: 0 1px 2px rgba(27, 51, 38, .05), 0 8px 24px rgba(27, 51, 38, .07);
   --serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
   --sans: Inter, -apple-system, system-ui, sans-serif;
   color-scheme: light;
 }
 
 :root[data-theme="dark"] {
-  --bg: #17382a;            /* глубокий богатый изумрудно-лесной */
-  --card: #1f4634;
-  --fill: #29553f;
-  --line: rgba(236, 235, 221, .10);
-  --edge: rgba(236, 235, 221, .06);
-  --text: #f2f1e5;
-  --muted: #a9c0ae;
-  --accent: #d3eed5;        /* мятный, как гантель на иконке */
-  --accent-ink: #203a24;
-  --up: #bcd9ad;
-  --down: #e2a48e;
-  --snow: #e6eadb;
-  --drift: #e6eadb;
-  --shadow: 0 1px 2px rgba(0, 0, 0, .15), 0 10px 30px rgba(0, 0, 0, .15);
+  --bg: #0e1c15;            /* почти чёрно-зелёный */
+  --card: #152a1f;
+  --fill: #1b3226;
+  --line: rgba(232, 220, 196, .12);
+  --edge: rgba(232, 220, 196, .08);
+  --text: #ece2cc;          /* бежевый текст */
+  --muted: #a3a08c;
+  --accent: #c8b082;        /* приглушённое золото */
+  --accent-ink: #0e1c15;
+  --up: #b9cf9e;
+  --down: #d9a38c;
+  --snow: #f1e9d6;
+  --drift: #f3eee2;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 10px 30px rgba(0, 0, 0, .3);
   color-scheme: dark;
 }
 
