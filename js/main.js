@@ -126,7 +126,7 @@ function showLetter(date) {
   $('#letter-card').innerHTML = `
     <div class="letter-date">${day}</div>
     <div class="letter-body">${body}</div>
-    <div class="letter-sign">— Rakhat</div>
+    <div class="letter-sign">— Рахат</div>
     <button class="btn" data-action="closeLetter">${t('close')}</button>`;
   $('#letter').hidden = false;
 }
