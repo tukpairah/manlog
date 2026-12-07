@@ -391,6 +391,48 @@ const giftSvg = day => `
     </g>
   </svg>`;
 
+// Звёздное небо и луна: позиции фиксированы, чтобы не прыгали при перерисовке.
+const sky = `<div class="sky">${Array.from({ length: 46 }, (_, i) => {
+  const x = (i * 37.3) % 100, y = (i * 53.7) % 62, d = (i * .37) % 3;
+  return `<i style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;animation-delay:${d.toFixed(2)}s"></i>`;
+}).join('')}<svg class="moon" viewBox="0 0 44 44"><path d="M30 4A18 18 0 1 0 40 30A15 15 0 1 1 30 4z" fill="#fff1cc"/></svg></div>`;
+
+// Гирлянда: провод провисает между крючками, лампочки по очереди мерцают.
+const garland = (() => {
+  const colors = ['#ffcf7a', '#ff6b5e', '#fff1cc', '#7ee0a0', '#ffcf7a', '#ff9f5a'];
+  let bulbs = '', n = 0;
+  for (let seg = 0; seg < 4; seg++) {
+    const x0 = seg * 90;
+    for (const tt of [.2, .5, .8]) {
+      const x = x0 + 90 * tt, y = 6 + 2 * tt * (1 - tt) * 28 + 4;
+      const c = colors[n % colors.length];
+      bulbs += `<rect x="${x - 2}" y="${y - 6}" width="4" height="4" fill="#1b1230"/><circle cx="${x}" cy="${y + 2}" r="4.5" fill="${c}" style="filter:drop-shadow(0 0 4px ${c});animation-delay:${(n * .3) % 2.4}s"/>`;
+      n++;
+    }
+  }
+  return `<svg class="garland" viewBox="0 0 360 44" preserveAspectRatio="none" aria-hidden="true"><path d="M0 6Q45 34 90 6T180 6T270 6T360 6"/>${bulbs}</svg>`;
+})();
+
+// Снежная поляна: ёлки, домик с тёплыми окнами и дымком.
+const village = `
+  <svg class="village" viewBox="0 0 360 130" aria-hidden="true">
+    <path d="M0 70Q60 40 130 62T260 56T360 60V130H0z" fill="#cfd6f2"/>
+    <g fill="#1d2a4a">
+      <path d="M30 78l16-40 16 40z"/><path d="M58 74l12-30 12 30z"/>
+      <path d="M296 72l15-38 15 38z"/><path d="M322 76l11-26 11 26z"/>
+    </g>
+    <g fill="#f4f7ff"><path d="M40 52l6-14 6 14q-6 3-12 0z"/><path d="M305 48l6-14 6 14q-6 3-12 0z"/></g>
+    <g transform="translate(150 34)">
+      <rect x="44" y="-6" width="9" height="18" fill="#3a2a63"/>
+      <path d="M0 26L32 2L64 26z" fill="#4a3a7c"/><path d="M-2 26L32 -1L66 26" fill="none" stroke="#f4f7ff" stroke-width="5" stroke-linecap="round"/>
+      <rect x="6" y="26" width="52" height="34" fill="#6a4a3a"/>
+      <rect x="13" y="33" width="13" height="12" rx="2" fill="#ffcf7a" style="filter:drop-shadow(0 0 6px #ffcf7a)"/>
+      <rect x="38" y="36" width="12" height="24" rx="2" fill="#ffb35c" style="filter:drop-shadow(0 0 6px #ffb35c)"/>
+      <g class="smoke" fill="#cbb9e6" opacity=".5"><circle cx="49" cy="-12" r="4"/><circle cx="54" cy="-22" r="5"/><circle cx="50" cy="-33" r="6"/></g>
+    </g>
+    <path d="M0 96Q90 80 180 94T360 90V130H0z" fill="#f4f7ff"/>
+  </svg>`;
+
 export function adventView(ui) {
   const today = todayISO();
   const daysLeft = Math.round((fromISO(ADVENT_UNTIL) - fromISO(today)) / 864e5);
@@ -407,9 +449,13 @@ export function adventView(ui) {
   }).join('');
   return `
     <div class="advent">
+      ${sky}
       <h1>${t('adventTitle')}</h1>
       <p class="sub">${t('adventSub')(daysLeft)}</p>
+      ${garland}
       <div class="gift-grid">${tiles}</div>
+      ${village}
+      <div class="ground"></div>
     </div>`;
 }
 
