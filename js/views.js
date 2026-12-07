@@ -8,7 +8,8 @@ import { icon } from './icons.js';
 
 const TIMES = ['morning', 'pre', 'post', 'evening', 'bed'];
 const timeName = key => t('times')[Math.max(0, TIMES.indexOf(key))];
-const exerciseName = id => (EXERCISES[id] ? pick(EXERCISES[id]) : store.data.customExercises?.[id] ?? id);
+// Названия упражнений всегда на английском, как в зале
+const exerciseName = id => EXERCISES[id]?.en ?? store.data.customExercises?.[id] ?? id;
 const signed = (n, unit) => `${n >= 0 ? '+' : '−'}${formatNumber(Math.abs(n))} ${unit}`;
 
 /* ---------- Общие части ---------- */
@@ -130,7 +131,7 @@ export function workoutView(ui) {
     });
   });
 
-  const names = [...Object.values(EXERCISES).map(pick), ...Object.values(store.data.customExercises || {})];
+  const names = [...Object.values(EXERCISES).map(e => e.en), ...Object.values(store.data.customExercises || {})];
   const addForm = ui.editing ? `
     <div class="form">
       <input id="ex-name" list="ex-names" placeholder="${t('exercise')}" autocomplete="off">

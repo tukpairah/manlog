@@ -1,6 +1,6 @@
-// Тексты интерфейса и форматирование на трёх языках.
+// Тексты интерфейса и форматирование на русском и французском.
 
-export const LANGS = ['ru', 'en', 'fr'];
+export const LANGS = ['ru', 'fr'];
 
 const STRINGS = {
   ru: {
@@ -105,110 +105,6 @@ const STRINGS = {
     enterWeight: 'Введи вес',
     enterName: 'Напиши название',
     viewing: 'Журнал Рахата · только просмотр',
-  },
-
-  en: {
-    locale: 'en-GB',
-    days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
-    tabs: ['Workout', 'Daily', 'Progress'],
-    weeks: ['Heavy', 'Volume', 'Pump', 'Deload'],
-    weekOf: (i, name) => `Week ${i} of 4 · ${name}`,
-    rest: 'Rest day',
-    restNote: 'Sleep, food and supplements. Legs again on Monday.',
-    exercises: 'Exercises',
-    examBadge: 'Exam mode',
-    examTitle: 'Exam preparation in progress',
-    examText: 'Update on 11 December.',
-    examLocked: 'Opens on 11 December',
-    examDays: 'days', examHours: 'hours', examMinutes: 'min', examSeconds: 'sec',
-    examEveryDay: 'Every day',
-    edit: 'Edit',
-    addExercise: 'Add exercise',
-    exercise: 'Exercise',
-    sets: 'Sets',
-    reps: 'Reps',
-    workout: 'Workout',
-    homeEveryDay: 'At home · every day',
-    alreadyAdded: 'Already in this day',
-    noExercises: 'Nothing today. Tap Edit to add something.',
-    of: 'of',
-    last: 'last',
-    lighter: 'load −15%',
-    max: 'max',
-    kg: 'kg',
-    liter: 'L',
-    hours: 'h',
-    duration: (h, m) => `${h} h ${m} min`,
-    durationShort: (h, m) => `${h}:${m}`,
-
-    daily: 'Daily',
-    water: 'Water',
-    waterLeft: x => `${x} to go`,
-    waterDone: 'goal reached',
-    undo: 'Undo',
-    supplements: 'Supplements',
-    nothingToday: 'Nothing planned today',
-    sleep: 'Sleep',
-    lastNight: 'last night',
-    bedtime: 'Bedtime',
-    wakeup: 'Woke up',
-    logSleep: x => `Log · ${x}`,
-    sleepSaved: x => `Logged · ${x}`,
-    times: ['Morning', 'Pre-workout', 'Post-workout', 'Evening', 'Before bed'],
-
-    progress: 'Progress',
-    bodyWeight: 'Body weight',
-    log: 'Log',
-    sinceStart: 'since first entry',
-    lastMonth: 'Last 30 days',
-    workouts: 'Workouts',
-    avgSleep: 'Avg sleep',
-    avgWater: 'Avg water',
-    supplementsTaken: 'Supplements',
-    workoutsPerWeek: 'Workouts per week',
-    sleepMonth: 'Sleep · 30 nights',
-    waterMonth: 'Water · 30 days',
-    lifts: 'Working weights',
-    notEnoughData: 'Not enough data yet',
-    noEntries: 'no entries',
-
-    settings: 'Settings',
-    done: 'Done',
-    language: 'Language',
-    theme: 'Theme',
-    dark: 'Dark',
-    light: 'Light',
-    snow: 'Snow',
-    cycleWeek: 'Cycle week',
-    cycleNote: 'Switches by itself every Monday.',
-    waterGoal: 'Water goal, ml',
-    mySupplements: 'My supplements',
-    name: 'Name',
-    dose: 'Dose',
-    everyDay: 'every day',
-    add: 'Add',
-    sync: 'Sync',
-    accessCode: 'Access code',
-    connect: 'Connect',
-    disconnect: 'Disconnect',
-    fullAccess: 'Full access',
-    viewOnly: 'View only',
-    localOnly: 'Data lives only on this device',
-    offline: 'Can’t reach the server',
-    wrongCode: 'Wrong code',
-    synced: 'Synced',
-    backup: 'Backup',
-    saveBackup: 'Save backup',
-    restoreBackup: 'Restore backup',
-    copied: 'Copied to clipboard',
-    backupSaved: 'Backup saved',
-    failed: 'Didn’t work',
-    restored: 'Data restored',
-    notBackup: 'Not a ManLog backup',
-    saved: 'Saved',
-    enterWeight: 'Enter a weight',
-    enterName: 'Enter a name',
-    viewing: 'Rakhat’s log · view only',
   },
 
   fr: {
@@ -329,14 +225,12 @@ export const pick = obj => obj[lang] ?? obj.ru;
 
 export const detectLang = () => {
   const nav = (navigator.language || 'ru').toLowerCase();
-  if (/^(ru|kk|be|uk)/.test(nav)) return 'ru';
-  if (nav.startsWith('fr')) return 'fr';
-  return 'en';
+  return nav.startsWith('fr') ? 'fr' : 'ru';
 };
 
 export const formatNumber = (n, digits = 1) => {
   const s = String(Math.round(n * 10 ** digits) / 10 ** digits);
-  return lang === 'en' ? s : s.replace('.', ',');
+  return s.replace('.', ',');
 };
 
 export const formatDateLong = d =>

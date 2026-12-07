@@ -23,6 +23,7 @@ export const prefs = {
   role: null, // 'owner' — может менять, 'viewer' — только смотрит (код девушки), null — без синхронизации
   ...read(PREFS_KEY),
 };
+if (!['ru', 'fr'].includes(prefs.lang)) prefs.lang = 'ru'; // английский убран
 
 export const savePrefs = () => write(PREFS_KEY, prefs);
 

@@ -1,44 +1,44 @@
-/* ManLog — нейтральный стиль.
-   Тёплый светлый беж и глубокая тёмная версия. Тонкие линии, мягкие тени, никаких ярких цветов.
+/* ManLog — тихий зелёно-бежевый стиль.
+   Светлый беж с зелёным оттенком и мягкая приглушённо-зелёная тёмная версия. Тонкие линии, мягкие тени.
    Cormorant Garamond для заголовков и цифр, Inter для текста. */
 
 /* ---------- Темы ---------- */
 
 :root {
-  --bg: #f3efe8;
-  --card: #fbf9f5;
-  --fill: #ebe5da;
-  --line: rgba(43, 40, 36, .10);
-  --edge: rgba(43, 40, 36, .08);
-  --text: #2b2824;
-  --muted: #8a8378;
-  --accent: #6f6556;        /* тёплый серо-коричневый */
-  --accent-ink: #fbf9f5;
-  --up: #5f7a5a;
+  --bg: #edeee3;            /* беж с зелёным оттенком */
+  --card: #f7f7f0;
+  --fill: #e2e5d6;
+  --line: rgba(38, 51, 42, .10);
+  --edge: rgba(38, 51, 42, .07);
+  --text: #26332a;
+  --muted: #7d8675;
+  --accent: #4f6d52;        /* тихий шалфейный зелёный */
+  --accent-ink: #f7f7f0;
+  --up: #4f6d52;
   --down: #a5624c;
-  --snow: #b9b0a2;
+  --snow: #a9b5a0;
   --drift: #ffffff;
-  --shadow: 0 1px 2px rgba(43, 40, 36, .05), 0 8px 24px rgba(43, 40, 36, .06);
+  --shadow: 0 1px 2px rgba(38, 51, 42, .05), 0 8px 24px rgba(38, 51, 42, .06);
   --serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
   --sans: Inter, -apple-system, system-ui, sans-serif;
   color-scheme: light;
 }
 
 :root[data-theme="dark"] {
-  --bg: #171615;
-  --card: #211f1d;
-  --fill: #2b2926;
-  --line: rgba(236, 231, 223, .09);
-  --edge: rgba(236, 231, 223, .06);
-  --text: #ece7df;
-  --muted: #9c958a;
-  --accent: #cbbca6;        /* песочный */
-  --accent-ink: #171615;
-  --up: #a3b89c;
-  --down: #d39a84;
-  --snow: #e9e3d8;
-  --drift: #e9e3d8;
-  --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 10px 30px rgba(0, 0, 0, .25);
+  --bg: #2b3a2f;            /* приглушённый зелёный, не чёрный */
+  --card: #34463a;
+  --fill: #3e5243;
+  --line: rgba(236, 235, 221, .10);
+  --edge: rgba(236, 235, 221, .06);
+  --text: #ecebdd;
+  --muted: #a9b3a0;
+  --accent: #c9e3c4;        /* мятный, как гантель на иконке */
+  --accent-ink: #203a24;
+  --up: #bcd9ad;
+  --down: #e2a48e;
+  --snow: #e6eadb;
+  --drift: #e6eadb;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .15), 0 10px 30px rgba(0, 0, 0, .15);
   color-scheme: dark;
 }
 
