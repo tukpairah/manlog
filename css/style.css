@@ -443,9 +443,6 @@ button, .row.tappable { transition: transform .2s ease, background-color .2s, op
   box-shadow: 0 0 4px #fff; animation: twinkle 3s ease-in-out infinite;
 }
 @keyframes twinkle { 50% { opacity: .2; } }
-.constellation { position: absolute; overflow: visible; }
-.constellation line { stroke: rgba(255, 244, 220, .3); stroke-width: .6; }
-.constellation circle { fill: #fff8e6; filter: drop-shadow(0 0 2px #fff); animation: twinkle 4s ease-in-out infinite; }
 .moon { position: absolute; top: 74px; right: 22px; width: 44px; height: 44px; filter: drop-shadow(0 0 14px rgba(255, 236, 190, .6)); }
 
 @keyframes bulb { 50% { opacity: .45; } }
