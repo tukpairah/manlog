@@ -446,13 +446,6 @@ button, .row.tappable { transition: transform .2s ease, background-color .2s, op
 @keyframes twinkle { 50% { opacity: .25; } }
 .moon { position: absolute; top: 74px; right: 22px; width: 44px; height: 44px; filter: drop-shadow(0 0 14px rgba(255, 236, 190, .6)); }
 
-/* Гирлянда с подвесками */
-.garland { display: block; width: 100%; max-width: 520px; margin: 2px auto 4px; overflow: visible; }
-.garland path { fill: none; stroke: #6f5fa3; stroke-width: 1.4; }
-.garland circle { animation: bulb 2.4s ease-in-out infinite; }
-.garland line { stroke: #8f80c0; stroke-width: .8; }
-.garland text { font-size: 13px; text-anchor: middle; }
-.garland .charm { animation: sway 3s ease-in-out infinite; }
 @keyframes bulb { 50% { opacity: .45; } }
 @keyframes sway { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
 
@@ -538,10 +531,19 @@ button, .row.tappable { transition: transform .2s ease, background-color .2s, op
 .sign-arrow.r { clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 0 100%); padding-right: 14px; transform: translateX(14px) rotate(2deg); }
 .sign-cow { position: absolute; right: -54px; bottom: -6px; font-size: 26px; animation: sway 4s ease-in-out infinite; transform-origin: bottom center; }
 
+/* Тихие мелочи в пейзаже: пальма, блинчики, кружка Milo, Эйфелева башня вдали */
+.memories span, .memories svg { position: absolute; opacity: .85; }
+.m-palm { left: calc(50% - 178px); bottom: 44px; font-size: 15px; }
+.m-crepe { left: calc(50% + 60px); bottom: 10px; font-size: 15px; }
+.m-milo { left: calc(50% + 80px); bottom: 10px; width: 13px; height: 15px; }
+.m-paris { left: calc(50% + 150px); bottom: 64px; font-size: 13px; opacity: .6 !important; }
+
 @media (min-width: 700px) {
   .gift-grid { width: 440px; gap: 28px 24px; }
   .scene { height: 300px; }
   .signpost { left: calc(50% - 220px); }
+  .m-palm { left: calc(50% - 330px); }
+  .m-paris { left: calc(50% + 300px); bottom: 90px; }
 }
 
 body.advent-mode { overflow-x: clip; }

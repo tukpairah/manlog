@@ -397,25 +397,6 @@ const sky = `<div class="sky">${Array.from({ length: 46 }, (_, i) => {
   return `<i style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;animation-delay:${d.toFixed(2)}s"></i>`;
 }).join('')}<div class="plane">✈️</div><svg class="moon" viewBox="0 0 44 44"><path d="M30 4A18 18 0 1 0 40 30A15 15 0 1 1 30 4z" fill="#fff1cc"/></svg></div>`;
 
-// Гирлянда из наших мелочей: огоньки, а между ними — подвески-воспоминания.
-const CHARMS = ['🌴', '🕌', '🍫', '🐮', '🥞', '🌧️', '🗼', '💌'];
-const garland = (() => {
-  const colors = ['#ffcf7a', '#ff6b5e', '#fff1cc', '#7ee0a0', '#ff9f5a'];
-  const sag = x => 6 + 56 * ((x % 90) / 90) * (1 - (x % 90) / 90);
-  let out = '', n = 0;
-  for (let i = 0; i < 24; i++) {
-    const x = 7.5 + i * 15, y = sag(x);
-    if (i % 3 === 1) {
-      const c = CHARMS[Math.floor(i / 3) % CHARMS.length];
-      out += `<g class="charm" style="animation-delay:${(i * .23) % 3}s;transform-origin:${x}px ${y}px"><line x1="${x}" y1="${y}" x2="${x}" y2="${y + 9}"/><text x="${x}" y="${y + 21}">${c}</text></g>`;
-    } else {
-      const col = colors[n++ % colors.length];
-      out += `<circle cx="${x}" cy="${y + 4}" r="3.6" fill="${col}" style="filter:drop-shadow(0 0 4px ${col});animation-delay:${(n * .3) % 2.4}s"/>`;
-    }
-  }
-  return `<svg class="garland" viewBox="0 0 360 56" aria-hidden="true"><path d="M0 6Q45 34 90 6T180 6T270 6T360 6"/>${out}</svg>`;
-})();
-
 // Горы Алматы: дальний хребет, ближний хребет со снежными шапками, Кок-Тобе с телебашней.
 const ridge = (pts, fill, cap) => {
   const d = `M0 240L${pts.map(p => p.join(' ')).join('L')}L1200 240z`;
@@ -455,6 +436,12 @@ const signpost = () => `
     <div class="sign-arrow l">${t('cityKL')} · 5 087 km</div>
     <i class="sign-pole"></i>
     <span class="sign-cow">🐮</span>
+  </div>
+  <div class="memories" aria-hidden="true">
+    <span class="m-palm">🌴</span>
+    <span class="m-crepe">🥞</span>
+    <svg class="m-milo" viewBox="0 0 24 28"><path d="M9 7q-2-3 0-6M14 7q-2-3 0-6" fill="none" stroke="#fff4dc" stroke-width="1.4" stroke-linecap="round" opacity=".7"/><path d="M4 9h14l-1.5 16q0 2-2 2H7.5q-2 0-2-2z" fill="#2e8b3e" stroke="#1c1a3c" stroke-width="1.2"/><path d="M18 12q4 0 4 4t-4 4" fill="none" stroke="#2e8b3e" stroke-width="2"/><rect x="6" y="14" width="10" height="4" rx="1" fill="#f2c94c"/></svg>
+    <span class="m-paris">🗼</span>
   </div>`;
 
 // Самолётик летит слева направо — из Парижа в Актобе.
@@ -479,7 +466,6 @@ export function adventView(ui) {
       ${sky}
       <h1>${t('adventTitle')}</h1>
       <p class="sub">${t('adventSub')(daysLeft)} · ${t('adventTogether')(Math.round((fromISO(today) - fromISO('2026-03-07')) / 864e5))}</p>
-      ${garland}
       <div class="gift-grid">${tiles}</div>
       <div class="scene">${mountains}${signpost()}</div>
       <div class="ground"></div>
