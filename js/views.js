@@ -395,43 +395,70 @@ const giftSvg = day => `
 const sky = `<div class="sky">${Array.from({ length: 46 }, (_, i) => {
   const x = (i * 37.3) % 100, y = (i * 53.7) % 62, d = (i * .37) % 3;
   return `<i style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;animation-delay:${d.toFixed(2)}s"></i>`;
-}).join('')}<svg class="moon" viewBox="0 0 44 44"><path d="M30 4A18 18 0 1 0 40 30A15 15 0 1 1 30 4z" fill="#fff1cc"/></svg></div>`;
+}).join('')}<div class="plane">✈️</div><svg class="moon" viewBox="0 0 44 44"><path d="M30 4A18 18 0 1 0 40 30A15 15 0 1 1 30 4z" fill="#fff1cc"/></svg></div>`;
 
-// Гирлянда: провод провисает между крючками, лампочки по очереди мерцают.
+// Гирлянда из наших мелочей: огоньки, а между ними — подвески-воспоминания.
+const CHARMS = ['🌴', '🕌', '🍫', '🐮', '🥞', '🌧️', '🗼', '💌'];
 const garland = (() => {
-  const colors = ['#ffcf7a', '#ff6b5e', '#fff1cc', '#7ee0a0', '#ffcf7a', '#ff9f5a'];
-  let bulbs = '', n = 0;
-  for (let seg = 0; seg < 4; seg++) {
-    const x0 = seg * 90;
-    for (const tt of [.2, .5, .8]) {
-      const x = x0 + 90 * tt, y = 6 + 2 * tt * (1 - tt) * 28 + 4;
-      const c = colors[n % colors.length];
-      bulbs += `<rect x="${x - 2}" y="${y - 6}" width="4" height="4" fill="#1b1230"/><circle cx="${x}" cy="${y + 2}" r="4.5" fill="${c}" style="filter:drop-shadow(0 0 4px ${c});animation-delay:${(n * .3) % 2.4}s"/>`;
-      n++;
+  const colors = ['#ffcf7a', '#ff6b5e', '#fff1cc', '#7ee0a0', '#ff9f5a'];
+  const sag = x => 6 + 56 * ((x % 90) / 90) * (1 - (x % 90) / 90);
+  let out = '', n = 0;
+  for (let i = 0; i < 24; i++) {
+    const x = 7.5 + i * 15, y = sag(x);
+    if (i % 3 === 1) {
+      const c = CHARMS[Math.floor(i / 3) % CHARMS.length];
+      out += `<g class="charm" style="animation-delay:${(i * .23) % 3}s;transform-origin:${x}px ${y}px"><line x1="${x}" y1="${y}" x2="${x}" y2="${y + 9}"/><text x="${x}" y="${y + 21}">${c}</text></g>`;
+    } else {
+      const col = colors[n++ % colors.length];
+      out += `<circle cx="${x}" cy="${y + 4}" r="3.6" fill="${col}" style="filter:drop-shadow(0 0 4px ${col});animation-delay:${(n * .3) % 2.4}s"/>`;
     }
   }
-  return `<svg class="garland" viewBox="0 0 360 44" preserveAspectRatio="none" aria-hidden="true"><path d="M0 6Q45 34 90 6T180 6T270 6T360 6"/>${bulbs}</svg>`;
+  return `<svg class="garland" viewBox="0 0 360 56" aria-hidden="true"><path d="M0 6Q45 34 90 6T180 6T270 6T360 6"/>${out}</svg>`;
 })();
 
-// Снежная поляна: ёлки, домик с тёплыми окнами и дымком.
-const village = `
-  <svg class="village" viewBox="0 0 360 130" aria-hidden="true">
-    <path d="M0 70Q60 40 130 62T260 56T360 60V130H0z" fill="#cfd6f2"/>
-    <g fill="#1d2a4a">
-      <path d="M30 78l16-40 16 40z"/><path d="M58 74l12-30 12 30z"/>
-      <path d="M296 72l15-38 15 38z"/><path d="M322 76l11-26 11 26z"/>
+// Горы Алматы: дальний хребет, ближний хребет со снежными шапками, Кок-Тобе с телебашней.
+const ridge = (pts, fill, cap) => {
+  const d = `M0 240L${pts.map(p => p.join(' ')).join('L')}L1200 240z`;
+  let caps = '';
+  for (let i = 1; i < pts.length - 1; i++) {
+    const [x, y] = pts[i];
+    if (y >= pts[i - 1][1] || y >= pts[i + 1][1]) continue;
+    const l = pts[i - 1], r = pts[i + 1], f = .32;
+    const lx = x + (l[0] - x) * f, ly = y + (l[1] - y) * f, rx = x + (r[0] - x) * f, ry = y + (r[1] - y) * f;
+    caps += `M${x} ${y}L${rx.toFixed(1)} ${ry.toFixed(1)}L${((x + rx) / 2).toFixed(1)} ${(ry - 4).toFixed(1)}L${x} ${(y + (ry - y) * .9).toFixed(1)}L${((x + lx) / 2).toFixed(1)} ${(ly - 3).toFixed(1)}L${lx.toFixed(1)} ${ly.toFixed(1)}z`;
+  }
+  return `<path d="${d}" fill="${fill}"/><path d="${caps}" fill="${cap}"/>`;
+};
+const mountains = `
+  <svg class="mountains" viewBox="0 0 1200 240" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    ${ridge([[0, 120], [90, 70], [160, 105], [250, 48], [330, 96], [420, 40], [500, 88], [585, 30], [660, 84], [740, 44], [820, 92], [905, 52], [985, 100], [1070, 60], [1140, 96], [1200, 76]], '#5d5199', '#e7e4fb')}
+    ${ridge([[0, 160], [70, 118], [150, 150], [240, 104], [320, 146], [400, 96], [470, 140], [545, 110], [610, 150], [700, 112], [780, 150], [860, 100], [940, 146], [1030, 108], [1110, 150], [1200, 120]], '#3d3473', '#f4f7ff')}
+    <path d="M0 200Q120 170 260 186T520 178Q610 160 690 150Q760 146 820 172T1000 184T1200 178V240H0z" fill="#2a2452"/>
+    <g class="koktobe" transform="translate(742 150)">
+      <path d="M-3 0L-1-70H1L3 0z" fill="#cbb9e6"/>
+      <path d="M-6 0L0-48L6 0" fill="none" stroke="#cbb9e6" stroke-width="1.2"/>
+      <rect x="-4" y="-56" width="8" height="5" rx="1" fill="#cbb9e6"/>
+      <circle class="beacon" cx="0" cy="-73" r="2.6" fill="#ff5a5a"/>
     </g>
-    <g fill="#f4f7ff"><path d="M40 52l6-14 6 14q-6 3-12 0z"/><path d="M305 48l6-14 6 14q-6 3-12 0z"/></g>
-    <g transform="translate(150 34)">
-      <rect x="44" y="-6" width="9" height="18" fill="#3a2a63"/>
-      <path d="M0 26L32 2L64 26z" fill="#4a3a7c"/><path d="M-2 26L32 -1L66 26" fill="none" stroke="#f4f7ff" stroke-width="5" stroke-linecap="round"/>
-      <rect x="6" y="26" width="52" height="34" fill="#6a4a3a"/>
-      <rect x="13" y="33" width="13" height="12" rx="2" fill="#ffcf7a" style="filter:drop-shadow(0 0 6px #ffcf7a)"/>
-      <rect x="38" y="36" width="12" height="24" rx="2" fill="#ffb35c" style="filter:drop-shadow(0 0 6px #ffb35c)"/>
-      <g class="smoke" fill="#cbb9e6" opacity=".5"><circle cx="49" cy="-12" r="4"/><circle cx="54" cy="-22" r="5"/><circle cx="50" cy="-33" r="6"/></g>
+    <g fill="#1c1a3c">
+      ${[[90, 196], [118, 192], [300, 190], [330, 194], [900, 188], [930, 192], [1080, 186], [1110, 190]].map(([x, y]) => `<path d="M${x - 9} ${y}L${x} ${y - 26}L${x + 9} ${y}z"/>`).join('')}
     </g>
-    <path d="M0 96Q90 80 180 94T360 90V130H0z" fill="#f4f7ff"/>
+    <path d="M0 214Q200 196 420 208T820 204T1200 206V240H0z" fill="#f4f7ff"/>
   </svg>`;
+
+// Указатель у подножия: куда мы идём и откуда пришли.
+const signpost = () => `
+  <div class="signpost">
+    <div class="sign-main">${t('adventSign')}</div>
+    <div class="sign-arrow l">${t('cityParis')} · 5 552 km</div>
+    <div class="sign-arrow r">${t('cityAktobe')} · 1 687 km</div>
+    <div class="sign-arrow l">${t('cityKL')} · 5 087 km</div>
+    <i class="sign-pole"></i>
+    <span class="sign-cow">🐮</span>
+  </div>`;
+
+// Самолётик летит слева направо — из Парижа в Актобе.
+const plane = `<div class="plane">✈️</div>`;
 
 export function adventView(ui) {
   const today = todayISO();
@@ -451,10 +478,10 @@ export function adventView(ui) {
     <div class="advent">
       ${sky}
       <h1>${t('adventTitle')}</h1>
-      <p class="sub">${t('adventSub')(daysLeft)}</p>
+      <p class="sub">${t('adventSub')(daysLeft)} · ${t('adventTogether')(Math.round((fromISO(today) - fromISO('2026-03-07')) / 864e5))}</p>
       ${garland}
       <div class="gift-grid">${tiles}</div>
-      ${village}
+      <div class="scene">${mountains}${signpost()}</div>
       <div class="ground"></div>
     </div>`;
 }
