@@ -122,7 +122,14 @@ const escapeText = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '
 /** Письмо дня поверх экрана. */
 function showLetter(date) {
   const day = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long' }).format(fromISO(date));
-  const body = LETTERS[date].split('\n\n').map(p => `<p>${escapeText(p)}</p>`).join('');
+  // Абзац-ссылка на YouTube превращается во встроенное видео.
+  const youtube = p => p.trim().match(/^https?:\/\/(?:www\.)?(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{11})\S*$/);
+  const body = LETTERS[date].split('\n\n').map(p => {
+    const m = youtube(p);
+    return m
+      ? `<div class="letter-video"><iframe src="https://www.youtube-nocookie.com/embed/${m[1]}?rel=0&playsinline=1" title="video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div><a class="letter-yt" href="https://youtu.be/${m[1]}" target="_blank" rel="noopener">▶ YouTube</a>`
+      : `<p>${escapeText(p)}</p>`;
+  }).join('');
   $('#letter-card').innerHTML = `
     <div class="letter-date">${day}</div>
     <div class="letter-body">${body}</div>
@@ -279,7 +286,7 @@ const actions = {
     setTimeout(() => { refresh(); showLetter(date); }, 950);
     return false;
   },
-  closeLetter() { $('#letter').hidden = true; return false; },
+  closeLetter() { $('#letter').hidden = true; $('#letter-card').innerHTML = ''; return false; },
 };
 
 // Действия, которые меняют журнал: в режиме просмотра они недоступны.
@@ -289,7 +296,7 @@ const WRITE_ACTIONS = new Set([
 ]);
 
 document.addEventListener('click', async event => {
-  if (event.target.id === 'letter') { $('#letter').hidden = true; return; }
+  if (event.target.id === 'letter') { $('#letter').hidden = true; $('#letter-card').innerHTML = ''; return; }
   if (event.target.id === 'sheet') {
     ui.settingsOpen = false;
     render();
