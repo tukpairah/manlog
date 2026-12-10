@@ -6,7 +6,7 @@ import {
   setCycleWeek, weightOn, weightBefore, setWeight, session, exercisesOn, addExerciseOn, removeExerciseOn,
 } from './store.js';
 import { EXERCISES, planFor } from './program.js';
-import { tabs, header, nav, workoutView, dailyView, progressView, settingsView, adventView, journalView } from './views.js';
+import { tabs, header, nav, workoutView, dailyView, progressView, settingsView, adventView, journalView, NOTE_COLORS, noteDate } from './views.js';
 import { LETTERS } from './advent.js';
 import { createSnow } from './snow.js';
 
@@ -134,6 +134,44 @@ function showLetter(date) {
   $('#letter').hidden = false;
 }
 
+/* ---------- Дневник: открытая заметка ---------- */
+
+const findNote = id => (store.data.notes || []).find(n => n.id === id);
+
+function openNoteSheet(id) {
+  const note = findNote(id);
+  if (!note) return;
+  ui.noteId = id;
+  const color = note.color || 'cream';
+  const paper = $('#note-paper');
+  paper.className = `c-${color}`;
+  paper.innerHTML = `
+    <i class="pin"></i>
+    <header>
+      <time>${noteDate(note.at)}</time>
+      <div class="swatches">${NOTE_COLORS.map(c =>
+        `<button class="swatch c-${c}${c === color ? ' sel' : ''}" data-action="noteColor" data-color="${c}" aria-label="${c}"></button>`).join('')}</div>
+    </header>
+    <textarea id="note-edit" placeholder="${t('journalPlaceholder')}">${escapeText(note.text)}</textarea>
+    <footer>
+      <button class="note-delete" data-action="deleteNote">${t('delete')}</button>
+      <button class="note-done" data-action="closeNote">${t('journalDone')}</button>
+    </footer>`;
+  $('#note-sheet').hidden = false;
+  if (!note.text) setTimeout(() => $('#note-edit').focus(), 50);
+}
+
+function closeNoteSheet() {
+  const note = findNote(ui.noteId);
+  if (note && !note.text.trim()) { // пустую заметку не храним
+    store.data.notes = store.data.notes.filter(n => n !== note);
+    commit();
+  }
+  ui.noteId = null;
+  $('#note-sheet').hidden = true;
+  $('#note-paper').innerHTML = '';
+}
+
 /** Своя картинка подарка: advent/gift.png (и по желанию advent/gift-open.png для открытых).
  *  Нет gift-open.png — берём gift.png; нет и его — рисуем запасной подарок. */
 window.giftFallback = img => {
@@ -176,18 +214,31 @@ const actions = {
     });
     commit();
   },
-  addNote() {
-    const text = $('#note-text').value.trim();
-    if (!text) return false;
+  newNote() {
     const now = new Date();
-    store.data.notes = [...(store.data.notes || []), { id: now.getTime().toString(36), at: now.toISOString(), text }];
-    ui.noteDraft = '';
-    commit();
+    const note = { id: now.getTime().toString(36), at: now.toISOString(), text: '', color: NOTE_COLORS[(store.data.notes || []).length % NOTE_COLORS.length] };
+    store.data.notes = [...(store.data.notes || []), note];
+    openNoteSheet(note.id);
+    return false;
   },
-  removeNote(el) {
-    store.data.notes = (store.data.notes || []).filter(n => n.id !== el.dataset.id);
+  openNote(el) { openNoteSheet(el.dataset.id); return false; },
+  noteColor(el) {
+    const note = findNote(ui.noteId);
+    if (!note) return false;
+    note.color = el.dataset.color;
+    $('#note-paper').className = `c-${note.color}`;
+    $('#note-paper').querySelectorAll('[data-color]').forEach(b => b.classList.toggle('sel', b === el));
     commit();
+    return false;
   },
+  deleteNote(el) {
+    // первое касание спрашивает, второе удаляет
+    if (!el.classList.contains('confirm')) { el.classList.add('confirm'); el.textContent = t('journalConfirm'); return false; }
+    store.data.notes = store.data.notes.filter(n => n.id !== ui.noteId);
+    commit();
+    closeNoteSheet();
+  },
+  closeNote() { closeNoteSheet(); },
   openSettings() { ui.settingsOpen = true; },
   closeSettings() { ui.settingsOpen = false; },
 
@@ -298,10 +349,11 @@ const actions = {
 // Действия, которые меняют журнал: в режиме просмотра они недоступны.
 const WRITE_ACTIONS = new Set([
   'toggleExercise', 'removeLiftEntry', 'toggleEdit', 'removeExercise', 'addExercise', 'addWater', 'undoWater', 'toggleSupplement', 'saveSleep',
-  'logBodyWeight', 'setWeek', 'addSupplement', 'removeSupplement', 'exportBackup', 'addNote', 'removeNote',
+  'logBodyWeight', 'setWeek', 'addSupplement', 'removeSupplement', 'exportBackup', 'newNote', 'noteColor', 'deleteNote',
 ]);
 
 document.addEventListener('click', async event => {
+  if (event.target.id === 'note-sheet') { closeNoteSheet(); refresh(); return; }
   if (event.target.id === 'letter') { $('#letter').hidden = true; $('#letter-card').innerHTML = ''; return; }
   if (event.target.id === 'sheet') {
     ui.settingsOpen = false;
@@ -418,8 +470,15 @@ const SYNC_EVERY = 10_000; // как часто открытое приложе�
 /** Не перерисовывать экран, пока человек что-то печатает или выбирает. */
 const isEditing = () => document.activeElement?.matches('input, select, textarea');
 
-// Черновик записи в дневнике переживает перерисовку экрана.
-document.addEventListener('input', event => { if (event.target.id === 'note-text') ui.noteDraft = event.target.value; });
+// Заметка сохраняется на каждом нажатии клавиши.
+document.addEventListener('input', event => {
+  if (event.target.id !== 'note-edit') return;
+  const note = findNote(ui.noteId);
+  if (!note) return;
+  note.text = event.target.value;
+  note.edited = new Date().toISOString();
+  commit();
+});
 
 async function sync() {
   if (!prefs.syncKey) return;

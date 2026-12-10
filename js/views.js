@@ -371,26 +371,35 @@ const giftSvg = day => `
   </svg>`;
 
 // Звёздное небо и луна: позиции фиксированы, чтобы не прыгали при перерисовке.
-/* ---------- Дневник ---------- */
+/* ---------- Дневник: заметки на доске ---------- */
 
-export function journalView(ui) {
-  const fmt = new Intl.DateTimeFormat(t('locale'), { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+export const NOTE_COLORS = ['cream', 'butter', 'sage', 'blush', 'sky'];
+
+// Лёгкий наклон у каждой заметки свой и не меняется при перерисовке.
+const tilt = id => ((([...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7) % 7) + 7) % 7 - 3) * .8;
+
+export const noteDate = iso =>
+  new Intl.DateTimeFormat(t('locale'), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(iso));
+
+export function journalView() {
   const notes = [...(store.data.notes || [])].sort((a, b) => b.at.localeCompare(a.at));
-  const list = notes.length
-    ? notes.map(n => `
-      <article class="note card">
-        <header><time>${fmt.format(new Date(n.at))}</time>
-          <button class="note-del" data-action="removeNote" data-id="${n.id}" aria-label="${t('delete')}">×</button></header>
-        <p>${esc(n.text).replace(/\n/g, '<br>')}</p>
-      </article>`).join('')
-    : `<p class="empty">${t('journalEmpty')}</p>`;
+  const cards = notes.map(n => {
+    const [title, ...rest] = n.text.split('\n');
+    return `
+      <button class="sticky c-${n.color || 'cream'}" data-action="openNote" data-id="${n.id}" style="--tilt:${tilt(n.id)}deg">
+        <i class="pin"></i>
+        <b>${esc(title)}</b>
+        ${rest.join(' ').trim() ? `<p>${esc(rest.join(' ').trim())}</p>` : ''}
+        <time>${noteDate(n.edited || n.at)}</time>
+      </button>`;
+  }).join('');
   return `
     <h1>${t('journalTitle')}</h1>
-    <div class="note-new card">
-      <textarea id="note-text" rows="4" placeholder="${t('journalPlaceholder')}">${esc(ui.noteDraft || '')}</textarea>
-      <button class="btn" data-action="addNote">${t('journalSave')}</button>
-    </div>
-    <div class="notes">${list}</div>`;
+    <p class="sub">${t('journalCount')(notes.length)}</p>
+    <div class="board">
+      <button class="sticky add" data-action="newNote"><span>+</span><small>${t('journalNew')}</small></button>
+      ${cards}
+    </div>`;
 }
 
 // Небо: звёзды рассыпаны хаотично, каждая мерцает в своём ритме.
