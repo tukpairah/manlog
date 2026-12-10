@@ -500,6 +500,17 @@ setInterval(() => { if (!document.hidden) sync(); }, SYNC_EVERY);
 render();
 sync();
 
+// Новая версия сайта подхватывается сама: при возвращении в приложение проверяем обновление
+// и, если оно пришло, тихо перезагружаем страницу.
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
-  navigator.serviceWorker.register('sw.js').catch(() => {});
+  const hadController = Boolean(navigator.serviceWorker.controller);
+  let reloading = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController || reloading || ui.noteId) return;
+    reloading = true;
+    location.reload();
+  });
+  navigator.serviceWorker.register('sw.js').then(reg => {
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
+  }).catch(() => {});
 }
