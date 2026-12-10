@@ -1,7 +1,7 @@
 // Экраны приложения. Каждая функция возвращает HTML-строку.
 import { pad, toISO, fromISO, addDays, weekday, mondayOf, todayISO, lastDays, average, capitalize, escapeHTML as esc, sleepMinutes } from './utils.js';
 import { t, pick, getLang, formatNumber, formatDateLong, formatDateShort, formatDuration, formatDurationShort, formatLiters } from './i18n.js';
-import { EXERCISES, PROGRAM, EXAMS_UNTIL, planFor, prescription } from './program.js';
+import { EXERCISES, PROGRAM, planFor, prescription } from './program.js';
 import { prefs, store, isViewer, cycleWeek, weightOn, weightBefore, weightsForWeek, isDone, exercisesOn, trainedOn, waterOn, supplementsOn, suppTaken } from './store.js';
 import { lineChart, barChart, sparkline, ring } from './charts.js';
 import { ADVENT_UNTIL, LETTERS, adventActive, adventDays } from './advent.js';
@@ -28,17 +28,19 @@ export function header() {
     ${isViewer() ? `<p class="banner">${t('viewing')}</p>` : ''}`;
 }
 
-const BASE_TABS = ['workout', 'daily', 'progress'];
-/** Вкладки внизу; адвент-календарь — временная четвёртая. */
-// Для неё вкладка появляется только когда готово хотя бы одно письмо.
+/** Вкладки внизу. Дневник — только у владельца; адвент — временный, у неё появляется с первым письмом. */
 const showAdvent = () => adventActive() && (!isViewer() || Object.keys(LETTERS).length > 0);
-export const tabs = () => (showAdvent() ? [...BASE_TABS, 'advent'] : BASE_TABS);
-const TAB_ICONS = { workout: 'dumbbell', daily: 'drop', progress: 'trophy', advent: 'gift' };
+export const tabs = () => [
+  'workout', 'daily', 'progress',
+  ...(isViewer() ? [] : ['journal']),
+  ...(showAdvent() ? ['advent'] : []),
+];
+const TAB_ICONS = { workout: 'dumbbell', daily: 'drop', progress: 'trophy', journal: 'book', advent: 'gift' };
 
 /** Нижняя панель строится один раз на язык: так пузырь выбранной вкладки может плавно перетекать. */
 export function nav() {
-  const buttons = tabs().map((key, i) =>
-    `<button data-action="tab" data-tab="${key}">${icon(TAB_ICONS[key], 24, 1.6)}${key === 'advent' ? '<i class="dot"></i>' : ''}<span>${t('tabs')[i]}</span></button>`);
+  const buttons = tabs().map(key =>
+    `<button data-action="tab" data-tab="${key}">${icon(TAB_ICONS[key], 24, 1.6)}${key === 'advent' ? '<i class="dot"></i>' : ''}<span>${t('tabs')[key]}</span></button>`);
   return `<span class="bubble" aria-hidden="true"></span>${buttons.join('')}`;
 }
 
@@ -59,30 +61,7 @@ function prescriptionText(exercise, week) {
   return `${p.sets}×${reps}${p.lighter ? ` · ${t('lighter')}` : ''}`;
 }
 
-/** Сколько осталось до конца подготовки: [дни, часы, минуты, секунды] или null, если время вышло. */
-export function examCountdown(now = Date.now()) {
-  const left = Math.max(0, Math.floor((Date.parse(EXAMS_UNTIL) - now) / 1000));
-  if (!left) return null;
-  return [Math.floor(left / 86400), Math.floor(left / 3600) % 24, Math.floor(left / 60) % 60, left % 60];
-}
-
-/** Экран подготовки к экзаменам с обратным отсчётом. */
-function examView() {
-  const parts = examCountdown();
-  const labels = ['examDays', 'examHours', 'examMinutes', 'examSeconds'];
-  const units = parts.map((n, i) => `
-    <div class="cd-unit"><b data-countdown="${i}">${pad(n)}</b><small>${t(labels[i])}</small></div>`).join('');
-  return `
-    <div class="exam card">
-      <span class="badge">${icon('hourglass', 14, 1.8)} ${t('examBadge')}</span>
-      <h1>${t('examTitle')}</h1>
-      <p class="exam-text">${t('examText')}</p>
-      <div class="countdown">${units}</div>
-    </div>`;
-}
-
 export function workoutView(ui) {
-  if (examCountdown()) return examView();
   const now = new Date();
   const date = toISO(addDays(mondayOf(now), ui.day));
   const plan = planFor(date);
@@ -392,6 +371,28 @@ const giftSvg = day => `
   </svg>`;
 
 // Звёздное небо и луна: позиции фиксированы, чтобы не прыгали при перерисовке.
+/* ---------- Дневник ---------- */
+
+export function journalView(ui) {
+  const fmt = new Intl.DateTimeFormat(t('locale'), { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+  const notes = [...(store.data.notes || [])].sort((a, b) => b.at.localeCompare(a.at));
+  const list = notes.length
+    ? notes.map(n => `
+      <article class="note card">
+        <header><time>${fmt.format(new Date(n.at))}</time>
+          <button class="note-del" data-action="removeNote" data-id="${n.id}" aria-label="${t('delete')}">×</button></header>
+        <p>${esc(n.text).replace(/\n/g, '<br>')}</p>
+      </article>`).join('')
+    : `<p class="empty">${t('journalEmpty')}</p>`;
+  return `
+    <h1>${t('journalTitle')}</h1>
+    <div class="note-new card">
+      <textarea id="note-text" rows="4" placeholder="${t('journalPlaceholder')}">${esc(ui.noteDraft || '')}</textarea>
+      <button class="btn" data-action="addNote">${t('journalSave')}</button>
+    </div>
+    <div class="notes">${list}</div>`;
+}
+
 // Небо: звёзды рассыпаны хаотично, каждая мерцает в своём ритме.
 const rand = (seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647)(20260307);
 const sky = (() => {

@@ -26,6 +26,11 @@ export const EXERCISES = {
   hammer:    { ru: 'Молотки',                      en: 'Hammer curls',           fr: 'Curl marteau' },
   revcurl:   { ru: 'Обратные подъёмы штанги',      en: 'Reverse barbell curl',   fr: 'Curl inversé à la barre' },
   wristcurl: { ru: 'Сгибания кистей',              en: 'Wrist curls',            fr: 'Curl poignets' },
+  chinup:    { ru: 'Подтягивания обратным хватом', en: 'Chin-ups',               fr: 'Tractions en supination' },
+  negpull:   { ru: 'Негативные подтягивания',      en: 'Negative pull-ups',      fr: 'Tractions négatives' },
+  scappull:  { ru: 'Лопаточные подтягивания',      en: 'Scapular pull-ups',      fr: 'Tractions scapulaires' },
+  chinhold:  { ru: 'Вис в верхней точке',          en: 'Chin-up hold',           fr: 'Gainage menton à la barre' },
+  deadhang:  { ru: 'Вис на турнике',               en: 'Dead hang',              fr: 'Suspension à la barre' },
 };
 
 // compound: базовое упражнение (меняет повторы в тяжёлую неделю и в памп)
@@ -55,9 +60,6 @@ export const PROGRAM = [
   },
 ];
 
-/** До этого момента идёт подготовка к экзаменам: вместо программы — экран с обратным отсчётом. */
-export const EXAMS_UNTIL = '2026-12-11T00:00:00+05:00';
-
 /** С этой даты вместо зала — турник дома, каждый день. Чтобы вернуться в зал, поставь сюда дату возвращения в будущем. */
 export const HOME_FROM = '2026-12-02';
 
@@ -67,8 +69,25 @@ export const HOME_DAY = {
   exercises: [ex('pullup', 3, 'max')],
 };
 
-/** Базовый план на дату: зал по будням до HOME_FROM, дальше турник каждый день. null — день отдыха. */
-export const planFor = date => (date >= HOME_FROM ? HOME_DAY : PROGRAM[weekday(fromISO(date))] ?? null);
+/** С этой даты на турнике — спина и бицепс с собственным весом, каждый день. */
+export const BAR_FROM = '2026-12-11';
+
+export const BAR_DAY = {
+  title: { ru: 'Спина и бицепс', en: 'Back & biceps', fr: 'Dos et biceps' },
+  home: true,
+  exercises: [
+    ex('scappull', 2, '12'),  // разминка: включаем лопатки
+    ex('pullup', 4, 'max'),   // широчайшие
+    ex('chinup', 3, 'max'),   // бицепс и низ широчайших
+    ex('negpull', 3, '5'),    // медленно вниз, по 4–5 секунд
+    ex('chinhold', 3, 'max'), // держим подбородок над турником — бицепс
+    ex('deadhang', 2, 'max'), // хват и предплечья
+  ],
+};
+
+/** Базовый план на дату: зал по будням до HOME_FROM, потом турник. null — день отдыха. */
+export const planFor = date =>
+  date >= BAR_FROM ? BAR_DAY : date >= HOME_FROM ? HOME_DAY : PROGRAM[weekday(fromISO(date))] ?? null;
 
 /** Недели цикла по порядку. */
 export const WEEK = { HEAVY: 0, VOLUME: 1, PUMP: 2, DELOAD: 3 };

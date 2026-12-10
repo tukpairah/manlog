@@ -6,7 +6,7 @@ import {
   setCycleWeek, weightOn, weightBefore, setWeight, session, exercisesOn, addExerciseOn, removeExerciseOn,
 } from './store.js';
 import { EXERCISES, planFor } from './program.js';
-import { tabs, header, nav, workoutView, dailyView, progressView, settingsView, adventView, examCountdown } from './views.js';
+import { tabs, header, nav, workoutView, dailyView, progressView, settingsView, adventView, journalView } from './views.js';
 import { LETTERS } from './advent.js';
 import { createSnow } from './snow.js';
 
@@ -27,10 +27,7 @@ const ui = {
   renderedTab: null,
 };
 
-const VIEWS = { workout: workoutView, daily: dailyView, progress: progressView, advent: adventView };
-
-// Во время подготовки к экзаменам открыты только первая вкладка и адвент-календарь.
-const OPEN_DURING_EXAMS = ['workout', 'advent'];
+const VIEWS = { workout: workoutView, daily: dailyView, progress: progressView, journal: journalView, advent: adventView };
 
 // сугроб лежит у нижнего края экрана и просвечивает сквозь стеклянную панель
 const snow = createSnow($('#snow'), () => 0);
@@ -46,7 +43,7 @@ function render() {
   document.body.classList.toggle('advent-mode', ui.tab === 'advent');
   $('meta[name="theme-color"]').content = prefs.theme === 'dark' ? '#0e1c15' : '#f2ebdd';
 
-  if (!tabs().includes(ui.tab) || (examCountdown() && !OPEN_DURING_EXAMS.includes(ui.tab))) ui.tab = 'workout';
+  if (!tabs().includes(ui.tab)) ui.tab = 'workout';
   const animate = ui.tab !== ui.renderedTab;
   $('#view').innerHTML = `<div class="${animate ? 'fade-in' : ''}">${header()}${VIEWS[ui.tab](ui)}</div>`;
   ui.renderedTab = ui.tab;
@@ -65,7 +62,6 @@ function render() {
   tabBar.classList.toggle('has-new', Boolean(todayLetter));
   tabBar.querySelectorAll('button').forEach(b => {
     b.classList.toggle('sel', b.dataset.tab === ui.tab);
-    b.classList.toggle('locked', Boolean(examCountdown()) && !OPEN_DURING_EXAMS.includes(b.dataset.tab));
   });
   $('#sheet').hidden = !ui.settingsOpen;
   if (ui.settingsOpen) $('#panel').innerHTML = settingsView();
@@ -151,8 +147,6 @@ window.giftFallback = img => {
 
 const actions = {
   tab(el) {
-    // во время подготовки к экзаменам открыта только первая вкладка
-    if (examCountdown() && !OPEN_DURING_EXAMS.includes(el.dataset.tab)) { toast(t('examLocked')); return false; }
     ui.tab = el.dataset.tab;
     ui.openLift = null;
     ui.sleepDraft = null;
@@ -180,6 +174,18 @@ const actions = {
       sets: Math.max(1, parseInt($('#ex-sets').value, 10) || 3),
       reps: $('#ex-reps').value.trim() || '10',
     });
+    commit();
+  },
+  addNote() {
+    const text = $('#note-text').value.trim();
+    if (!text) return false;
+    const now = new Date();
+    store.data.notes = [...(store.data.notes || []), { id: now.getTime().toString(36), at: now.toISOString(), text }];
+    ui.noteDraft = '';
+    commit();
+  },
+  removeNote(el) {
+    store.data.notes = (store.data.notes || []).filter(n => n.id !== el.dataset.id);
     commit();
   },
   openSettings() { ui.settingsOpen = true; },
@@ -292,7 +298,7 @@ const actions = {
 // Действия, которые меняют журнал: в режиме просмотра они недоступны.
 const WRITE_ACTIONS = new Set([
   'toggleExercise', 'removeLiftEntry', 'toggleEdit', 'removeExercise', 'addExercise', 'addWater', 'undoWater', 'toggleSupplement', 'saveSleep',
-  'logBodyWeight', 'setWeek', 'addSupplement', 'removeSupplement', 'exportBackup',
+  'logBodyWeight', 'setWeek', 'addSupplement', 'removeSupplement', 'exportBackup', 'addNote', 'removeNote',
 ]);
 
 document.addEventListener('click', async event => {
@@ -410,7 +416,10 @@ async function exportBackup() {
 const SYNC_EVERY = 10_000; // как часто открытое приложение проверяет свежие данные, мс
 
 /** Не перерисовывать экран, пока человек что-то печатает или выбирает. */
-const isEditing = () => document.activeElement?.matches('input, select');
+const isEditing = () => document.activeElement?.matches('input, select, textarea');
+
+// Черновик записи в дневнике переживает перерисовку экрана.
+document.addEventListener('input', event => { if (event.target.id === 'note-text') ui.noteDraft = event.target.value; });
 
 async function sync() {
   if (!prefs.syncKey) return;
@@ -428,15 +437,6 @@ document.addEventListener('visibilitychange', () => {
 });
 window.addEventListener('online', sync);
 setInterval(() => { if (!document.hidden) sync(); }, SYNC_EVERY);
-
-// Обратный отсчёт до конца экзаменов: обновляем только цифры, без перерисовки экрана.
-setInterval(() => {
-  const cells = document.querySelectorAll('[data-countdown]');
-  if (!cells.length) return;
-  const parts = examCountdown();
-  if (!parts) { refresh(); return; } // время вышло — показываем обычную тренировку
-  cells.forEach(cell => { cell.textContent = String(parts[cell.dataset.countdown]).padStart(2, '0'); });
-}, 1000);
 
 render();
 sync();

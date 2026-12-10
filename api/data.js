@@ -29,7 +29,9 @@ module.exports = async (req, res) => {
   try {
     if (req.method === 'GET') {
       const raw = await redis(['GET', STORE_KEY]);
-      return res.status(200).json({ role, data: raw ? JSON.parse(raw) : null });
+      const data = raw ? JSON.parse(raw) : null;
+      if (data && role !== 'owner') delete data.notes; // дневник личный: зрителю не отдаём
+      return res.status(200).json({ role, data });
     }
     if (req.method === 'PUT') {
       if (role !== 'owner') return res.status(403).json({ error: 'read_only' });

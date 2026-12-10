@@ -81,7 +81,7 @@ button:active, .row.tappable:active { transform: scale(.98); }
 button, .row.tappable { transition: transform .2s ease, background-color .2s, opacity .2s; }
 
 /* Крупные цифры — тонкие, с плотной разрядкой, в швейцарском духе */
-.cd-unit b, .big-number b, .water b, .tile b, .cal-head b { letter-spacing: -.03em; }
+.big-number b, .water b, .tile b, .cal-head b { letter-spacing: -.03em; }
 .cal-head b { font-weight: 500; font-size: 18px; letter-spacing: -.01em; }
 
 /* ---------- Шапка ---------- */
@@ -191,9 +191,6 @@ button, .row.tappable { transition: transform .2s ease, background-color .2s, op
 
 /* ---------- Экран экзаменов ---------- */
 
-.exam { margin-top: 18px; padding: 30px 20px 26px; text-align: center; }
-.exam h1 { margin: 16px 0 10px; font-size: 32px; }
-.exam-text { max-width: 30ch; margin: 0 auto 26px; font-size: 15px; color: var(--muted); }
 
 .badge {
   display: inline-flex;
@@ -209,10 +206,6 @@ button, .row.tappable { transition: transform .2s ease, background-color .2s, op
   color: var(--muted);
 }
 
-.countdown { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-.cd-unit { padding: 14px 0 12px; border-radius: 14px; background: var(--fill); }
-.cd-unit b { display: block; font: 300 clamp(34px, 10vw, 46px)/1 var(--serif); font-variant-numeric: tabular-nums; }
-.cd-unit small { display: block; margin-top: 6px; font-size: 11px; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
 
 /* ---------- Режим: вода и сон ---------- */
 
@@ -339,7 +332,6 @@ button, .row.tappable { transition: transform .2s ease, background-color .2s, op
   color: var(--muted);
 }
 .tabs button.sel { color: var(--text); }
-.tabs button.locked { opacity: .3; }
 
 /* Точка на вкладке адвента, пока сегодняшнее письмо не открыто */
 .tabs .dot { display: none; position: absolute; top: 6px; left: calc(50% + 8px); width: 8px; height: 8px; border-radius: 50%; background: #c9483b; box-shadow: 0 0 0 2px var(--card); }
@@ -651,3 +643,21 @@ body.advent-mode {
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
 }
+
+/* ---------- Дневник ---------- */
+
+.note-new { display: grid; gap: 10px; margin-top: 14px; padding: 14px; }
+.note-new textarea {
+  width: 100%; min-height: 96px; padding: 12px 14px; resize: vertical;
+  border: 1px solid var(--line); border-radius: 14px; background: var(--fill); color: var(--text);
+  font: 400 16px/1.45 var(--sans);
+}
+.note-new textarea:focus { outline: 2px solid color-mix(in srgb, var(--accent) 45%, transparent); outline-offset: 1px; }
+.notes { display: grid; gap: 10px; margin-top: 14px; }
+.note { padding: 14px 16px; }
+.note header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.note time { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.note p { margin: 8px 0 0; color: var(--text); font-size: 16px; line-height: 1.5; white-space: normal; overflow-wrap: anywhere; }
+.note-del { width: 28px; height: 28px; border-radius: 50%; font-size: 20px; line-height: 1; color: var(--muted); }
+.note-del:active { background: var(--fill); }
+.empty { margin: 18px 4px; color: var(--muted); }
