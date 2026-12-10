@@ -644,83 +644,63 @@ body.advent-mode {
   * { animation: none !important; transition: none !important; }
 }
 
-/* ---------- Дневник: доска с заметками ---------- */
+/* ---------- Дневник: страницы тетради ---------- */
 
-.c-cream  { --paper: #f7eed6; --paper-2: #efe2c0; }
-.c-butter { --paper: #f6e3a6; --paper-2: #ecd486; }
-.c-sage   { --paper: #d7e5cb; --paper-2: #c3d6b3; }
-.c-blush  { --paper: #f2d6cb; --paper-2: #e8c1b2; }
-.c-sky    { --paper: #d5e2ea; --paper-2: #c0d2dd; }
-
-.board {
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 16px;
-  margin: 16px -4px 0; padding: 22px 14px 26px; border-radius: 22px;
-  background:
-    radial-gradient(circle, color-mix(in srgb, var(--text) 12%, transparent) 1px, transparent 1.3px) 0 0 / 14px 14px,
-    var(--card);
-  box-shadow: inset 0 0 0 1px var(--line), inset 0 2px 12px rgba(0, 0, 0, .12);
+.diary-new {
+  display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 14px; padding: 14px;
+  border-radius: 16px; background: var(--accent); color: var(--accent-ink); font-size: 15px; font-weight: 600;
 }
+.diary-new::before { content: "✎"; font-size: 17px; }
 
-.sticky {
-  position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
-  min-height: 150px; padding: 22px 14px 12px; text-align: left; color: #2b2a22;
-  border-radius: 3px 3px 14px 3px;
-  background: linear-gradient(170deg, var(--paper) 70%, var(--paper-2));
-  box-shadow: 0 1px 1px rgba(0, 0, 0, .08), 0 10px 18px -8px rgba(0, 0, 0, .45);
-  transform: rotate(var(--tilt, 0deg));
-  transition: transform .25s cubic-bezier(.3, 1.4, .5, 1), box-shadow .25s;
+.diary {
+  --paper: #f7f0df; --ink: #2d2a20; --faded: #9a8f72; --serif-book: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  position: relative; margin-top: 16px; padding: 26px 22px 28px 34px; color: var(--ink);
+  border-radius: 6px 18px 18px 6px; background: var(--paper);
+  box-shadow: inset 10px 0 12px -10px rgba(60, 40, 10, .45), 0 18px 34px -20px rgba(0, 0, 0, .55);
 }
-.sticky:active { transform: rotate(0deg) scale(1.04); box-shadow: 0 18px 26px -10px rgba(0, 0, 0, .5); }
-.sticky b { font-size: 15px; font-weight: 700; line-height: 1.25; letter-spacing: -.01em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
-.sticky p { margin: 0; font-size: 13px; line-height: 1.4; color: #4d4a3d; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
-.sticky time { margin-top: auto; font-size: 10.5px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: #8a846c; }
+/* поля тетради */
+.diary::before { content: ""; position: absolute; top: 0; bottom: 0; left: 22px; width: 1px; background: rgba(176, 70, 50, .28); }
 
-/* Кнопка: пунктирный пустой листок */
-.sticky.add {
-  align-items: center; justify-content: center; gap: 4px; color: var(--muted);
-  background: transparent; border: 1.5px dashed color-mix(in srgb, var(--text) 28%, transparent); box-shadow: none; transform: none;
+.entry { position: relative; cursor: pointer; }
+.entry + .entry { margin-top: 26px; padding-top: 26px; }
+.entry + .entry::before {
+  content: "· · ·"; position: absolute; top: -9px; left: 0; right: 0; text-align: center;
+  color: var(--faded); letter-spacing: .3em; font-size: 14px;
 }
-.sticky.add span { font-size: 34px; font-weight: 300; line-height: 1; }
-.sticky.add small { font-size: 12px; font-weight: 600; }
-
-/* Кнопка-булавка */
-.pin {
-  position: absolute; top: -7px; left: 50%; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #f1a493, #b8412f 55%, #7a2116);
-  box-shadow: 0 3px 4px rgba(0, 0, 0, .35), inset 0 -1px 1px rgba(0, 0, 0, .25);
+.entry time { display: block; font-size: 11px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--faded); }
+.entry h3 { margin: 8px 0 0; font: 600 21px/1.3 var(--serif-book); letter-spacing: -.005em; overflow-wrap: anywhere; }
+.entry p {
+  margin: 8px 0 0; font: 400 16.5px/1.62 var(--serif-book); color: #46412f; white-space: pre-line; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-line-clamp: 7; -webkit-box-orient: vertical; overflow: hidden;
 }
-.pin::after { content: ""; position: absolute; left: 4px; top: 3px; width: 4px; height: 3px; border-radius: 50%; background: rgba(255, 255, 255, .7); }
+.entry:active { opacity: .65; }
+.diary-empty { margin: 0; font: italic 400 17px/1.5 var(--serif-book); color: var(--faded); }
 
-/* Открытая заметка */
+/* Открытая страница */
 #note-sheet {
-  position: fixed; inset: 0; z-index: 15; display: grid; place-items: center; padding: 22px;
-  background: rgba(10, 18, 14, .5); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  position: fixed; inset: 0; z-index: 15; display: grid; place-items: center; padding: 18px;
+  background: rgba(10, 18, 14, .55); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
 }
 #note-sheet[hidden] { display: none; }
 #note-paper {
-  position: relative; width: 100%; max-width: 440px; height: min(70vh, 560px);
-  display: flex; flex-direction: column; padding: 26px 20px 16px; color: #2b2a22;
-  border-radius: 4px 4px 22px 4px;
-  background: linear-gradient(170deg, var(--paper) 75%, var(--paper-2));
-  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .6);
-  animation: paper-in .45s cubic-bezier(.2, .9, .3, 1.15);
+  --serif-book: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  position: relative; width: 100%; max-width: 460px; height: min(78vh, 640px);
+  display: flex; flex-direction: column; padding: 26px 22px 16px 34px; color: #2d2a20;
+  border-radius: 6px 20px 20px 6px; background: #f7f0df;
+  box-shadow: inset 10px 0 12px -10px rgba(60, 40, 10, .45), 0 30px 60px -20px rgba(0, 0, 0, .6);
+  animation: paper-in .4s cubic-bezier(.2, .9, .3, 1.1);
 }
-@keyframes paper-in { from { opacity: 0; transform: translateY(30px) rotate(-2deg) scale(.94); } }
-#note-paper .pin { top: -8px; width: 20px; height: 20px; margin-left: -10px; }
-#note-paper header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-#note-paper time { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #8a846c; }
-.swatches { display: flex; gap: 7px; }
-.swatch { width: 20px; height: 20px; border-radius: 50%; background: var(--paper); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .18); }
-.swatch.sel { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .18), 0 0 0 2px #fff, 0 0 0 3.5px #2b2a22; }
-#note-edit {
-  flex: 1; width: 100%; margin-top: 14px; padding: 0; resize: none; border: 0; outline: 0; background: transparent; color: #2b2a22;
-  font: 400 17px/1.55 var(--sans);
-  background-image: linear-gradient(transparent calc(1.55em - 1px), rgba(60, 50, 30, .14) 1px);
-  background-size: 100% 1.55em; background-attachment: local;
+#note-paper::before { content: ""; position: absolute; top: 0; bottom: 0; left: 22px; width: 1px; background: rgba(176, 70, 50, .28); }
+@keyframes paper-in { from { opacity: 0; transform: translateY(24px) scale(.97); } }
+#note-paper time { font-size: 11px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: #9a8f72; }
+#note-edit, #note-paper .page-text {
+  flex: 1; width: 100%; margin-top: 14px; padding: 0; border: 0; outline: 0; resize: none; background: transparent; color: #2d2a20;
+  font: 400 18px/1.62 var(--serif-book); overflow-y: auto; overflow-wrap: anywhere;
 }
-#note-edit::first-line { font-weight: 700; }
-#note-edit::placeholder { color: #9a937a; }
+#note-paper .page-text { white-space: pre-line; }
+#note-paper .page-text::first-line { font-weight: 600; font-size: 21px; }
+#note-edit::placeholder { color: #b0a689; font-style: italic; }
 #note-paper footer { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding-top: 12px; }
 .note-delete { padding: 10px 4px; font-size: 14px; font-weight: 600; color: #a2493a; }
 .note-delete.confirm { color: #fff; background: #a2493a; padding: 10px 14px; border-radius: 12px; }
-.note-done { padding: 11px 22px; border-radius: 14px; background: #2b2a22; color: var(--paper); font-size: 15px; font-weight: 600; }
+.note-done { padding: 11px 22px; border-radius: 14px; background: #2d2a20; color: #f7f0df; font-size: 15px; font-weight: 600; }

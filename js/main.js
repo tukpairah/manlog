@@ -6,7 +6,7 @@ import {
   setCycleWeek, weightOn, weightBefore, setWeight, session, exercisesOn, addExerciseOn, removeExerciseOn,
 } from './store.js';
 import { EXERCISES, planFor } from './program.js';
-import { tabs, header, nav, workoutView, dailyView, progressView, settingsView, adventView, journalView, NOTE_COLORS, noteDate } from './views.js';
+import { tabs, header, nav, workoutView, dailyView, progressView, settingsView, adventView, journalView, noteDate } from './views.js';
 import { LETTERS } from './advent.js';
 import { createSnow } from './snow.js';
 
@@ -142,28 +142,25 @@ function openNoteSheet(id) {
   const note = findNote(id);
   if (!note) return;
   ui.noteId = id;
-  const color = note.color || 'cream';
   const paper = $('#note-paper');
-  paper.className = `c-${color}`;
-  paper.innerHTML = `
-    <i class="pin"></i>
-    <header>
-      <time>${noteDate(note.at)}</time>
-      <div class="swatches">${NOTE_COLORS.map(c =>
-        `<button class="swatch c-${c}${c === color ? ' sel' : ''}" data-action="noteColor" data-color="${c}" aria-label="${c}"></button>`).join('')}</div>
-    </header>
-    <textarea id="note-edit" placeholder="${t('journalPlaceholder')}">${escapeText(note.text)}</textarea>
-    <footer>
-      <button class="note-delete" data-action="deleteNote">${t('delete')}</button>
-      <button class="note-done" data-action="closeNote">${t('journalDone')}</button>
-    </footer>`;
+  paper.className = isViewer() ? 'reading' : '';
+  paper.innerHTML = isViewer()
+    ? `<time>${noteDate(note.at)}</time>
+       <div class="page-text">${escapeText(note.text.trim())}</div>
+       <footer><span></span><button class="note-done" data-action="closeNote">${t('close')}</button></footer>`
+    : `<time>${noteDate(note.at)}</time>
+       <textarea id="note-edit" placeholder="${t('journalPlaceholder')}">${escapeText(note.text)}</textarea>
+       <footer>
+         <button class="note-delete" data-action="deleteNote">${t('delete')}</button>
+         <button class="note-done" data-action="closeNote">${t('journalDone')}</button>
+       </footer>`;
   $('#note-sheet').hidden = false;
-  if (!note.text) setTimeout(() => $('#note-edit').focus(), 50);
+  if (!isViewer() && !note.text) setTimeout(() => $('#note-edit').focus(), 50);
 }
 
 function closeNoteSheet() {
   const note = findNote(ui.noteId);
-  if (note && !note.text.trim()) { // пустую заметку не храним
+  if (note && !note.text.trim() && !isViewer()) { // пустую страницу не храним
     store.data.notes = store.data.notes.filter(n => n !== note);
     commit();
   }
@@ -216,21 +213,12 @@ const actions = {
   },
   newNote() {
     const now = new Date();
-    const note = { id: now.getTime().toString(36), at: now.toISOString(), text: '', color: NOTE_COLORS[(store.data.notes || []).length % NOTE_COLORS.length] };
+    const note = { id: now.getTime().toString(36), at: now.toISOString(), text: '' };
     store.data.notes = [...(store.data.notes || []), note];
     openNoteSheet(note.id);
     return false;
   },
   openNote(el) { openNoteSheet(el.dataset.id); return false; },
-  noteColor(el) {
-    const note = findNote(ui.noteId);
-    if (!note) return false;
-    note.color = el.dataset.color;
-    $('#note-paper').className = `c-${note.color}`;
-    $('#note-paper').querySelectorAll('[data-color]').forEach(b => b.classList.toggle('sel', b === el));
-    commit();
-    return false;
-  },
   deleteNote(el) {
     // первое касание спрашивает, второе удаляет
     if (!el.classList.contains('confirm')) { el.classList.add('confirm'); el.textContent = t('journalConfirm'); return false; }
@@ -349,7 +337,7 @@ const actions = {
 // Действия, которые меняют журнал: в режиме просмотра они недоступны.
 const WRITE_ACTIONS = new Set([
   'toggleExercise', 'removeLiftEntry', 'toggleEdit', 'removeExercise', 'addExercise', 'addWater', 'undoWater', 'toggleSupplement', 'saveSleep',
-  'logBodyWeight', 'setWeek', 'addSupplement', 'removeSupplement', 'exportBackup', 'newNote', 'noteColor', 'deleteNote',
+  'logBodyWeight', 'setWeek', 'addSupplement', 'removeSupplement', 'exportBackup', 'newNote', 'deleteNote',
 ]);
 
 document.addEventListener('click', async event => {

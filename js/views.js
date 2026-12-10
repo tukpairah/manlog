@@ -28,11 +28,11 @@ export function header() {
     ${isViewer() ? `<p class="banner">${t('viewing')}</p>` : ''}`;
 }
 
-/** Вкладки внизу. Дневник — только у владельца; адвент — временный, у неё появляется с первым письмом. */
+/** Вкладки внизу. Адвент — временный, у неё появляется с первым письмом. */
 const showAdvent = () => adventActive() && (!isViewer() || Object.keys(LETTERS).length > 0);
 export const tabs = () => [
   'workout', 'daily', 'progress',
-  ...(isViewer() ? [] : ['journal']),
+  'journal',
   ...(showAdvent() ? ['advent'] : []),
 ];
 const TAB_ICONS = { workout: 'dumbbell', daily: 'drop', progress: 'trophy', journal: 'book', advent: 'gift' };
@@ -371,35 +371,30 @@ const giftSvg = day => `
   </svg>`;
 
 // Звёздное небо и луна: позиции фиксированы, чтобы не прыгали при перерисовке.
-/* ---------- Дневник: заметки на доске ---------- */
+/* ---------- Дневник ---------- */
 
-export const NOTE_COLORS = ['cream', 'butter', 'sage', 'blush', 'sky'];
+export const noteDate = iso => capitalize(new Intl.DateTimeFormat(t('locale'), {
+  weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+}).format(new Date(iso)));
 
-// Лёгкий наклон у каждой заметки свой и не меняется при перерисовке.
-const tilt = id => ((([...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7) % 7) + 7) % 7 - 3) * .8;
-
-export const noteDate = iso =>
-  new Intl.DateTimeFormat(t('locale'), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(iso));
-
+/** Дневник: страницы с датой, новые сверху. Она читает, он пишет. */
 export function journalView() {
-  const notes = [...(store.data.notes || [])].sort((a, b) => b.at.localeCompare(a.at));
-  const cards = notes.map(n => {
-    const [title, ...rest] = n.text.split('\n');
+  const notes = [...(store.data.notes || [])].filter(n => n.text.trim()).sort((a, b) => b.at.localeCompare(a.at));
+  const pages = notes.map(n => {
+    const [title, ...rest] = n.text.trim().split('\n');
+    const body = rest.join('\n').trim();
     return `
-      <button class="sticky c-${n.color || 'cream'}" data-action="openNote" data-id="${n.id}" style="--tilt:${tilt(n.id)}deg">
-        <i class="pin"></i>
-        <b>${esc(title)}</b>
-        ${rest.join(' ').trim() ? `<p>${esc(rest.join(' ').trim())}</p>` : ''}
-        <time>${noteDate(n.edited || n.at)}</time>
-      </button>`;
+      <article class="entry" data-action="openNote" data-id="${n.id}">
+        <time>${noteDate(n.at)}</time>
+        <h3>${esc(title)}</h3>
+        ${body ? `<p>${esc(body)}</p>` : ''}
+      </article>`;
   }).join('');
   return `
     <h1>${t('journalTitle')}</h1>
     <p class="sub">${t('journalCount')(notes.length)}</p>
-    <div class="board">
-      <button class="sticky add" data-action="newNote"><span>+</span><small>${t('journalNew')}</small></button>
-      ${cards}
-    </div>`;
+    ${isViewer() ? '' : `<button class="diary-new" data-action="newNote">${t('journalNew')}</button>`}
+    <div class="diary">${pages || `<p class="diary-empty">${t('journalEmpty')}</p>`}</div>`;
 }
 
 // Небо: звёзды рассыпаны хаотично, каждая мерцает в своём ритме.

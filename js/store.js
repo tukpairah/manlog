@@ -51,7 +51,7 @@ const emptyData = () => ({
   waterGoal: 3000,
   body: [],        // [{d, w}]
   customExercises: {}, // { id: 'название' } — свои упражнения, добавленные вручную
-  notes: [],       // дневник: [{id, at, text}] — только для владельца, зрителю сервер не отдаёт
+  notes: [],       // дневник: [{id, at, text}]
   updatedAt: 0,
 });
 
