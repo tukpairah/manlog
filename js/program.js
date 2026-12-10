@@ -11,7 +11,7 @@ export const EXERCISES = {
   smithsq:   { ru: 'Присед в Смите',               en: 'Smith machine squat',    fr: 'Squat au Smith' },
   kickback:  { ru: 'Отведение ноги на кроссовере', en: 'Cable glute kickback',   fr: 'Kickback à la poulie' },
   abdadd:    { ru: 'Абдуктор и аддуктор',          en: 'Abductor & adductor',    fr: 'Abducteurs et adducteurs' },
-  pullup:    { ru: 'Подтягивания',                 en: 'Pull-ups',               fr: 'Tractions' },
+  pullup:    { ru: 'Подтягивания широким хватом',  en: 'Pull-ups',               fr: 'Tractions prise large', bar: true },
   bbrow:     { ru: 'Тяга штанги в наклоне',        en: 'Bent-over barbell row',  fr: 'Rowing barre penché' },
   latpd:     { ru: 'Верхняя тяга',                 en: 'Lat pulldown',           fr: 'Tirage vertical' },
   lowrow:    { ru: 'Нижняя тяга',                  en: 'Seated cable row',       fr: 'Tirage horizontal' },
@@ -26,11 +26,11 @@ export const EXERCISES = {
   hammer:    { ru: 'Молотки',                      en: 'Hammer curls',           fr: 'Curl marteau' },
   revcurl:   { ru: 'Обратные подъёмы штанги',      en: 'Reverse barbell curl',   fr: 'Curl inversé à la barre' },
   wristcurl: { ru: 'Сгибания кистей',              en: 'Wrist curls',            fr: 'Curl poignets' },
-  chinup:    { ru: 'Подтягивания обратным хватом', en: 'Chin-ups',               fr: 'Tractions en supination' },
-  negpull:   { ru: 'Негативные подтягивания',      en: 'Negative pull-ups',      fr: 'Tractions négatives' },
-  scappull:  { ru: 'Лопаточные подтягивания',      en: 'Scapular pull-ups',      fr: 'Tractions scapulaires' },
-  chinhold:  { ru: 'Вис в верхней точке',          en: 'Chin-up hold',           fr: 'Gainage menton à la barre' },
-  deadhang:  { ru: 'Вис на турнике',               en: 'Dead hang',              fr: 'Suspension à la barre' },
+  chinup:    { ru: 'Подтягивания обратным хватом', en: 'Chin-ups',               fr: 'Tractions en supination', bar: true },
+  negpull:   { ru: 'Негативные подтягивания',      en: 'Negative pull-ups',      fr: 'Tractions négatives', bar: true },
+  scappull:  { ru: 'Лопаточные подтягивания',      en: 'Scapular pull-ups',      fr: 'Tractions scapulaires', bar: true },
+  chinhold:  { ru: 'Вис в верхней точке',          en: 'Chin-up hold',           fr: 'Maintien en haut de la barre', bar: true },
+  deadhang:  { ru: 'Вис на турнике',               en: 'Dead hang',              fr: 'Suspension à la barre', bar: true },
 };
 
 // compound: базовое упражнение (меняет повторы в тяжёлую неделю и в памп)

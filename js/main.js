@@ -88,7 +88,7 @@ function toast(message) {
 /** Найти упражнение по названию на любом языке или завести своё. */
 function exerciseIdFor(name) {
   const key = name.toLowerCase();
-  const known = Object.entries(EXERCISES).find(([, names]) => Object.values(names).some(n => n.toLowerCase() === key));
+  const known = Object.entries(EXERCISES).find(([, names]) => Object.values(names).some(n => typeof n === 'string' && n.toLowerCase() === key));
   if (known) return known[0];
   const custom = Object.entries(store.data.customExercises).find(([, n]) => n.toLowerCase() === key);
   if (custom) return custom[0];

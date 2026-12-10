@@ -10,7 +10,12 @@ import { icon } from './icons.js';
 const TIMES = ['morning', 'pre', 'post', 'evening', 'bed'];
 const timeName = key => t('times')[Math.max(0, TIMES.indexOf(key))];
 // Названия упражнений всегда на английском, как в зале
-const exerciseName = id => EXERCISES[id]?.en ?? store.data.customExercises?.[id] ?? id;
+// Названия зала — на английском; упражнения на турнике — на языке интерфейса.
+const exerciseName = id => {
+  const ex = EXERCISES[id];
+  if (!ex) return store.data.customExercises?.[id] ?? id;
+  return ex.bar ? pick(ex) : ex.en;
+};
 const signed = (n, unit) => `${n >= 0 ? '+' : '−'}${formatNumber(Math.abs(n))} ${unit}`;
 
 /* ---------- Общие части ---------- */
