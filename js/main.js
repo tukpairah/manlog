@@ -124,9 +124,8 @@ function showLetter(date) {
   const maps = p => {
     const url = p.trim();
     if (!/^https:\/\/(www\.)?google\.[a-z.]+\/maps|^https:\/\/maps\.app\.goo\.gl\//.test(url)) return null;
-    const name = new URL(url).searchParams.get('query') || 'Google Maps';
     return `<a class="letter-place" href="${escapeText(url)}" target="_blank" rel="noopener">
-      <span class="pin-icon">📍</span><span><b>${escapeText(name.replace(/\+/g, ' '))}</b><small>${t('openMaps')}</small></span></a>`;
+      <span class="pin-icon">📍</span><b>${t('openMaps')}</b></a>`;
   };
   const body = LETTERS[date].split('\n\n').map(p => {
     const place = maps(p);

@@ -13,7 +13,7 @@ export const LETTERS = {
   '2026-12-08': "Tu te souviens de la première fois où je t'ai apporté un Milo ? J'ai tellement hésité avant de prendre le deuxième gobelet. Au début, je pensais n'en prendre qu'un, puis j'ai pensé à toi, et ensuite je me suis même demandé ce que j'allais faire pour Fanny. Finalement, je me suis dit : on ne vit qu'une fois !\n\nEt tu sais, je suis vraiment heureux d'avoir osé le faire. Parfois, les plus petits gestes deviennent le début de quelque chose d'immense.\n\nJe t'aime, Iru.",
   '2026-12-09': "https://www.youtube.com/watch?v=U-C3hIgkHzw",
   '2026-12-10': "Mon amour,\n\nAujourd'hui, je veux simplement te dire merci. Merci d'être là, à mes côtés, dans les jours faciles comme dans les plus difficiles. Ta présence rend tout plus léger, même à des milliers de kilomètres.\n\nEt je veux que tu saches une chose : chaque matin, je te choisis. Et chaque soir, je te choisis encore. Hier, aujourd'hui, demain : c'est toujours toi.\n\nJe t'aime, жаным ❤️",
-  '2026-12-11': "L'endroit de notre premier baiser.\n\nhttps://www.google.com/maps/search/?api=1&query=Secret+Garden+Putrajaya&query_place_id=ChIJhagpNCy3zTER5Snzfnopqeo",
+  '2026-12-11': "L'endroit de notre premier baiser.\n\nhttps://www.google.com/maps/search/?api=1&query=2.9422417,101.6990085",
 };
 
 /** Все дни календаря: с 7 по 25 декабря. */
