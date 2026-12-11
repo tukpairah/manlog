@@ -120,7 +120,17 @@ function showLetter(date) {
   const day = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long' }).format(fromISO(date));
   // Абзац-ссылка на YouTube превращается во встроенное видео.
   const youtube = p => p.trim().match(/^https?:\/\/(?:www\.)?(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{11})\S*$/);
+  // Абзац-ссылка на Google Maps превращается в карточку места.
+  const maps = p => {
+    const url = p.trim();
+    if (!/^https:\/\/(www\.)?google\.[a-z.]+\/maps|^https:\/\/maps\.app\.goo\.gl\//.test(url)) return null;
+    const name = new URL(url).searchParams.get('query') || 'Google Maps';
+    return `<a class="letter-place" href="${escapeText(url)}" target="_blank" rel="noopener">
+      <span class="pin-icon">📍</span><span><b>${escapeText(name.replace(/\+/g, ' '))}</b><small>${t('openMaps')}</small></span></a>`;
+  };
   const body = LETTERS[date].split('\n\n').map(p => {
+    const place = maps(p);
+    if (place) return place;
     const m = youtube(p);
     return m
       ? `<div class="letter-video"><iframe src="https://www.youtube-nocookie.com/embed/${m[1]}?rel=0&playsinline=1" title="video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div><a class="letter-yt" href="https://youtu.be/${m[1]}" target="_blank" rel="noopener">▶ YouTube</a>`
