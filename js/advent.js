@@ -13,6 +13,7 @@ export const LETTERS = {
   '2026-12-08': "Tu te souviens de la première fois où je t'ai apporté un Milo ? J'ai tellement hésité avant de prendre le deuxième gobelet. Au début, je pensais n'en prendre qu'un, puis j'ai pensé à toi, et ensuite je me suis même demandé ce que j'allais faire pour Fanny. Finalement, je me suis dit : on ne vit qu'une fois !\n\nEt tu sais, je suis vraiment heureux d'avoir osé le faire. Parfois, les plus petits gestes deviennent le début de quelque chose d'immense.\n\nJe t'aime, Iru.",
   '2026-12-09': "https://www.youtube.com/watch?v=U-C3hIgkHzw",
   '2026-12-10': "Mon amour,\n\nAujourd'hui, je veux simplement te dire merci. Merci d'être là, à mes côtés, dans les jours faciles comme dans les plus difficiles. Ta présence rend tout plus léger, même à des milliers de kilomètres.\n\nEt je veux que tu saches une chose : chaque matin, je te choisis. Et chaque soir, je te choisis encore. Hier, aujourd'hui, demain : c'est toujours toi.\n\nJe t'aime, жаным ❤️",
+  '2026-12-11': "Mon amour,\n\nJe voulais juste te dire que je suis tellement fier de ma fille forte, travailleuse et érudite ^^ Tu portes tant de choses en même temps, et tu continues d'avancer. Je crois en toi, toujours.\n\nTon petit ami pense à toi toute la journée.\nJe t'aime, жаным ❤️",
 };
 
 /** Все дни календаря: с 7 по 25 декабря. */
