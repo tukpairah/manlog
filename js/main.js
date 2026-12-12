@@ -147,25 +147,50 @@ function showLetter(date) {
 
 const findNote = id => (store.data.notes || []).find(n => n.id === id);
 
-function openNoteSheet(id) {
+/** Текст страницы как в книге: пустая строка — новый абзац, первая строка — заголовок. */
+function bookHTML(text) {
+  const [title, ...rest] = text.trim().split('\n');
+  const paras = rest.join('\n').trim().split(/\n\s*\n/).filter(Boolean)
+    .map(p => `<p>${escapeText(p.trim()).replace(/\n/g, '<br>')}</p>`).join('');
+  return `<h2>${escapeText(title)}</h2><div class="book-ornament">❦</div>${paras}`;
+}
+
+/** Открытая страница дневника — на весь экран, как разворот книги.
+ *  Читать могут оба; писать — только владелец, по кнопке «Изменить». */
+function openNoteSheet(id, editing = false) {
   const note = findNote(id);
   if (!note) return;
   ui.noteId = id;
-  const paper = $('#note-paper');
-  paper.className = isViewer() ? 'reading' : '';
-  paper.innerHTML = isViewer()
-    ? `<time>${noteDate(note.at)}</time>
-       <div class="page-text">${escapeText(note.text.trim())}</div>
-       <footer><span></span><button class="note-done" data-action="closeNote">${t('close')}</button></footer>`
-    : `<time>${noteDate(note.at)}</time>
-       <textarea id="note-edit" placeholder="${t('journalPlaceholder')}">${escapeText(note.text)}</textarea>
-       <footer>
-         <button class="note-delete" data-action="deleteNote">${t('delete')}</button>
-         <button class="note-done" data-action="closeNote">${t('journalDone')}</button>
-       </footer>`;
-  $('#note-sheet').hidden = false;
-  if (!isViewer() && !note.text) setTimeout(() => $('#note-edit').focus(), 50);
+  const canEdit = !isViewer();
+  const sheet = $('#note-sheet');
+  sheet.classList.toggle('editing', editing);
+  $('#note-paper').innerHTML = `
+    <header class="book-bar">
+      <button data-action="closeNote">‹ ${t('journalTitle')}</button>
+      ${canEdit ? (editing
+        ? `<button class="strong" data-action="finishEdit">${t('journalDone')}</button>`
+        : `<button data-action="editNote">${t('edit')}</button>`) : ''}
+    </header>
+    <article class="book" lang="${/[а-яё]/i.test(note.text) ? 'ru' : 'fr'}">
+      <time>${noteDate(note.at)}</time>
+      ${editing
+        ? `<textarea id="note-edit" placeholder="${t('journalPlaceholder')}">${escapeText(note.text)}</textarea>
+           <button class="note-delete" data-action="deleteNote">${t('delete')}</button>`
+        : bookHTML(note.text)}
+      ${editing ? '' : '<div class="book-end">· · ·</div>'}
+    </article>`;
+  sheet.hidden = false;
+  sheet.scrollTop = 0;
+  document.body.style.overflow = 'hidden';
+  if (editing) {
+    const area = $('#note-edit');
+    growArea(area);
+    if (!note.text) setTimeout(() => area.focus(), 50);
+  }
 }
+
+// Поле растёт вместе с текстом, а листается вся страница — без второй полосы прокрутки.
+const growArea = area => { area.style.height = 'auto'; area.style.height = `${area.scrollHeight + 4}px`; };
 
 function closeNoteSheet() {
   const note = findNote(ui.noteId);
@@ -176,6 +201,7 @@ function closeNoteSheet() {
   ui.noteId = null;
   $('#note-sheet').hidden = true;
   $('#note-paper').innerHTML = '';
+  document.body.style.overflow = '';
 }
 
 /** Своя картинка подарка: advent/gift.png (и по желанию advent/gift-open.png для открытых).
@@ -224,10 +250,17 @@ const actions = {
     const now = new Date();
     const note = { id: now.getTime().toString(36), at: now.toISOString(), text: '' };
     store.data.notes = [...(store.data.notes || []), note];
-    openNoteSheet(note.id);
+    openNoteSheet(note.id, true);
     return false;
   },
   openNote(el) { openNoteSheet(el.dataset.id); return false; },
+  editNote() { openNoteSheet(ui.noteId, true); return false; },
+  finishEdit() {
+    const note = findNote(ui.noteId);
+    if (!note?.text.trim()) { closeNoteSheet(); return; }
+    openNoteSheet(ui.noteId);
+    return false;
+  },
   deleteNote(el) {
     // первое касание спрашивает, второе удаляет
     if (!el.classList.contains('confirm')) { el.classList.add('confirm'); el.textContent = t('journalConfirm'); return false; }
@@ -346,11 +379,10 @@ const actions = {
 // Действия, которые меняют журнал: в режиме просмотра они недоступны.
 const WRITE_ACTIONS = new Set([
   'toggleExercise', 'removeLiftEntry', 'toggleEdit', 'removeExercise', 'addExercise', 'addWater', 'undoWater', 'toggleSupplement', 'saveSleep',
-  'logBodyWeight', 'setWeek', 'addSupplement', 'removeSupplement', 'exportBackup', 'newNote', 'deleteNote',
+  'logBodyWeight', 'setWeek', 'addSupplement', 'removeSupplement', 'exportBackup', 'newNote', 'deleteNote', 'editNote', 'finishEdit',
 ]);
 
 document.addEventListener('click', async event => {
-  if (event.target.id === 'note-sheet') { closeNoteSheet(); refresh(); return; }
   if (event.target.id === 'letter') { $('#letter').hidden = true; $('#letter-card').innerHTML = ''; return; }
   if (event.target.id === 'sheet') {
     ui.settingsOpen = false;
@@ -474,6 +506,7 @@ document.addEventListener('input', event => {
   if (!note) return;
   note.text = event.target.value;
   note.edited = new Date().toISOString();
+  growArea(event.target);
   commit();
 });
 
