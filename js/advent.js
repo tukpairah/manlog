@@ -14,6 +14,7 @@ export const LETTERS = {
   '2026-12-09': "https://www.youtube.com/watch?v=U-C3hIgkHzw",
   '2026-12-10': "Mon amour,\n\nAujourd'hui, je veux simplement te dire merci. Merci d'être là, à mes côtés, dans les jours faciles comme dans les plus difficiles. Ta présence rend tout plus léger, même à des milliers de kilomètres.\n\nEt je veux que tu saches une chose : chaque matin, je te choisis. Et chaque soir, je te choisis encore. Hier, aujourd'hui, demain : c'est toujours toi.\n\nJe t'aime, жаным ❤️",
   '2026-12-11': "Mon amour,\n\nJe voulais juste te dire que je suis tellement fier de ma fille forte, travailleuse et érudite ^^ Tu portes tant de choses en même temps, et tu continues d'avancer. Je crois en toi, toujours.\n\nTon petit ami pense à toi toute la journée.\nJe t'aime, жаным ❤️",
+  '2026-12-12': "Mon amour,\n\nParfois, je m'arrête et j'imagine notre futur nous ^^ Notre petit chez-nous sous le même toit, les meubles qu'on choisira ensemble, et un jour nos enfants, ce beau mélange de nos deux cultures, qui courront partout en riant. Je nous vois leur lire Harry Potter le soir, puis regarder les films tous ensemble, nous promener, les regarder grandir et être fiers d'eux.\n\nC'est pour ça que tous nos efforts d'aujourd'hui, la distance, les examens, les longues journées sans toi, en valent vraiment la peine. Chaque jour, je travaille pour ce futur nous et pour notre famille.\n\nJe t'aime, жаным 🫶",
 };
 
 /** Все дни календаря: с 7 по 25 декабря. */
