@@ -177,7 +177,8 @@ function openNoteSheet(id, editing = false) {
         ? `<textarea id="note-edit" placeholder="${t('journalPlaceholder')}">${escapeText(note.text)}</textarea>
            <button class="note-delete" data-action="deleteNote">${t('delete')}</button>`
         : bookHTML(note.text)}
-      ${editing ? '' : '<div class="book-end">· · ·</div>'}
+      ${editing ? '' : `<div class="book-end">· · ·</div>
+        ${canEdit ? `<button class="note-delete" data-action="deleteNote">${t('delete')}</button>` : ''}`}
     </article>`;
   sheet.hidden = false;
   sheet.scrollTop = 0;

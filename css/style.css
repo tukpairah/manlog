@@ -723,5 +723,5 @@ body.advent-mode {
   background: transparent; color: var(--ink); font: inherit;
 }
 #note-edit::placeholder { color: var(--faded); font-style: italic; }
-.note-delete { margin-top: 28px; padding: 10px 0; font: 600 14px var(--sans); color: #b5523f; }
+.note-delete { display: block; margin: 28px auto 0; padding: 10px 0; font: 600 14px var(--sans); color: #b5523f; }
 .note-delete.confirm { color: #fff; background: #a2493a; padding: 10px 14px; border-radius: 12px; }
