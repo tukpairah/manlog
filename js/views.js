@@ -36,8 +36,7 @@ export function header() {
 /** Вкладки внизу. Адвент — временный, у неё появляется с первым письмом. */
 const showAdvent = () => adventActive() && (!isViewer() || Object.keys(LETTERS).length > 0);
 export const tabs = () => [
-  'workout', 'daily', 'progress',
-  'journal',
+  'journal', 'workout', 'daily', 'progress',
   ...(showAdvent() ? ['advent'] : []),
 ];
 const TAB_ICONS = { workout: 'dumbbell', daily: 'drop', progress: 'trophy', journal: 'book', advent: 'gift' };
@@ -387,12 +386,13 @@ export function journalView() {
   const notes = [...(store.data.notes || [])].filter(n => n.text.trim()).sort((a, b) => b.at.localeCompare(a.at));
   const pages = notes.map(n => {
     const [title, ...rest] = n.text.trim().split('\n');
-    const body = rest.join('\n').trim();
+    const body = rest.join(' ').replace(/\s+/g, ' ').trim();
     return `
       <article class="entry" data-action="openNote" data-id="${n.id}">
         <time>${noteDate(n.at)}</time>
         <h3>${esc(title)}</h3>
         ${body ? `<p>${esc(body)}</p>` : ''}
+        <span class="entry-more">${t('journalRead')} →</span>
       </article>`;
   }).join('');
   return `
