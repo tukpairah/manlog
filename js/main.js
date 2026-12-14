@@ -6,7 +6,8 @@ import {
   setCycleWeek, weightOn, weightBefore, setWeight, session, exercisesOn, addExerciseOn, removeExerciseOn,
 } from './store.js';
 import { EXERCISES, planFor } from './program.js';
-import { tabs, header, nav, workoutView, dailyView, progressView, settingsView, adventView, journalView, noteDate, lockedView, isLocked, LOCKED_UNTIL, countdown, miniCountdown } from './views.js';
+import { tabs, header, nav, workoutView, dailyView, progressView, settingsView, adventView, journalView, noteDate, lockedView, isLocked, LOCKED_UNTIL, countdown, shortLeft } from './views.js';
+import { ADVENT_CLOSES } from './advent.js';
 import { LETTERS } from './advent.js';
 import { createSnow } from './snow.js';
 
@@ -551,8 +552,8 @@ setInterval(() => {
       if (el) el.textContent = k === 'd' ? c[k] : pad2(c[k]);
     }
   }
-  const mini = document.querySelector('[data-mini]');
-  if (mini) mini.textContent = miniCountdown(new Date(Number(mini.closest('[data-until]').dataset.until)));
+  const tabTimer = document.querySelector('[data-tab-timer]');
+  if (tabTimer) tabTimer.textContent = shortLeft(ADVENT_CLOSES);
 }, 1000);
 
 render();

@@ -71,7 +71,7 @@ const TAB_ICONS = { workout: 'dumbbell', daily: 'drop', progress: 'trophy', jour
 /** Нижняя панель строится один раз на язык: так пузырь выбранной вкладки может плавно перетекать. */
 export function nav() {
   const buttons = tabs().map(key =>
-    `<button data-action="tab" data-tab="${key}">${icon(TAB_ICONS[key], 24, 1.6)}${key === 'advent' ? '<i class="dot"></i>' : ''}<span>${t('tabs')[key]}</span>${isLocked(key) ? `<i class="tab-lock">${icon('lock')}</i>` : ''}</button>`);
+    `<button data-action="tab" data-tab="${key}">${icon(TAB_ICONS[key], 24, 1.6)}${key === 'advent' ? `<i class="dot"></i><i class="tab-timer" data-tab-timer>${shortLeft(ADVENT_CLOSES)}</i>` : ''}<span>${t('tabs')[key]}</span>${isLocked(key) ? `<i class="tab-lock">${icon('lock')}</i>` : ''}</button>`);
   return `<span class="bubble" aria-hidden="true"></span>${buttons.join('')}`;
 }
 
@@ -483,9 +483,10 @@ const signpost = () => `
 // Самолётик летит слева направо — из Парижа в Актобе.
 const plane = ``;
 
-export const miniCountdown = until => {
+/** Коротко, сколько осталось: «17д», «9ч», «45м». */
+export const shortLeft = until => {
   const c = countdown(until);
-  return `${c.d}${t('unit_d_short')} ${pad2(c.h)}:${pad2(c.m)}:${pad2(c.s)}`;
+  return c.d ? `${c.d}${t('unit_d_short')}` : c.h ? `${c.h}${t('unit_h_short')}` : `${Math.max(c.m, 1)}${t('unit_m_short')}`;
 };
 
 export function adventView(ui) {
@@ -505,7 +506,6 @@ export function adventView(ui) {
   return `
     <div class="advent">
       ${sky}
-      <div class="advent-timer" data-until="${ADVENT_CLOSES.getTime()}">⏳ ${t('adventCloses')} <b data-mini>${miniCountdown(ADVENT_CLOSES)}</b></div>
       <h1>${t('adventTitle')}</h1>
       <p class="sub">${t('adventSub')(daysLeft)} · ${t('adventTogether')(Math.round((fromISO(today) - fromISO('2026-03-07')) / 864e5))}</p>
       <div class="gift-grid">${tiles}</div>
