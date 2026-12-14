@@ -6,7 +6,7 @@ import {
   setCycleWeek, weightOn, weightBefore, setWeight, session, exercisesOn, addExerciseOn, removeExerciseOn,
 } from './store.js';
 import { EXERCISES, planFor } from './program.js';
-import { tabs, header, nav, workoutView, dailyView, progressView, settingsView, adventView, journalView, noteDate } from './views.js';
+import { tabs, header, nav, workoutView, dailyView, progressView, settingsView, adventView, journalView, noteDate, lockedView, isLocked, LOCKED_UNTIL, countdown, miniCountdown } from './views.js';
 import { LETTERS } from './advent.js';
 import { createSnow } from './snow.js';
 
@@ -45,13 +45,13 @@ function render() {
 
   if (!tabs().includes(ui.tab)) ui.tab = 'journal';
   const animate = ui.tab !== ui.renderedTab;
-  $('#view').innerHTML = `<div class="${animate ? 'fade-in' : ''}">${header()}${VIEWS[ui.tab](ui)}</div>`;
+  $('#view').innerHTML = `<div class="${animate ? 'fade-in' : ''}">${header()}${isLocked(ui.tab) ? lockedView() : VIEWS[ui.tab](ui)}</div>`;
   ui.renderedTab = ui.tab;
 
   if (isViewer()) document.querySelectorAll('#view input, #view select').forEach(el => (el.disabled = true));
 
   const tabBar = $('#nav');
-  const navKey = `${prefs.lang}|${tabs().length}`;
+  const navKey = `${prefs.lang}|${tabs().join()}|${isLocked('workout')}`;
   if (tabBar.dataset.key !== navKey) {
     tabBar.innerHTML = nav();
     tabBar.dataset.key = navKey;
@@ -511,11 +511,21 @@ document.addEventListener('input', event => {
   commit();
 });
 
+/** Разовая уборка: список добавок очищен 14 декабря. Только у владельца и только после свежих данных из облака. */
+function cleanupOnce() {
+  if (isViewer() || store.data.cleanedSupps) return;
+  store.data.supps = [];
+  store.data.suppLog = {};
+  store.data.cleanedSupps = true;
+  commit();
+}
+
 async function sync() {
-  if (!prefs.syncKey) return;
+  if (!prefs.syncKey) { cleanupOnce(); return; }
   const before = `${prefs.role}|${store.syncState}`;
   const state = await pull();
   if (state === 'wrong') { toast(t('wrongCode')); refresh(); return; } // например, ошибка в коде из ссылки
+  if (state === 'ok') cleanupOnce();
   const after = `${prefs.role}|${store.syncState}`;
   if ((store.changed || before !== after) && !isEditing()) refresh();
 }
@@ -527,6 +537,23 @@ document.addEventListener('visibilitychange', () => {
 });
 window.addEventListener('online', sync);
 setInterval(() => { if (!document.hidden) sync(); }, SYNC_EVERY);
+
+// Таймеры: замок на вкладках и закрытие адвента тикают каждую секунду, без перерисовки экрана.
+const pad2 = n => String(n).padStart(2, '0');
+let wasLocked = isLocked('workout');
+setInterval(() => {
+  if (wasLocked !== isLocked('workout')) { wasLocked = isLocked('workout'); render(); return; }
+  const lock = document.querySelector('.lock-timer');
+  if (lock) {
+    const c = countdown(LOCKED_UNTIL);
+    for (const k of ['d', 'h', 'm', 's']) {
+      const el = lock.querySelector(`[data-unit="${k}"]`);
+      if (el) el.textContent = k === 'd' ? c[k] : pad2(c[k]);
+    }
+  }
+  const mini = document.querySelector('[data-mini]');
+  if (mini) mini.textContent = miniCountdown(new Date(Number(mini.closest('[data-until]').dataset.until)));
+}, 1000);
 
 render();
 sync();

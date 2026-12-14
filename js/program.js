@@ -85,9 +85,13 @@ export const BAR_DAY = {
   ],
 };
 
-/** Базовый план на дату: зал по будням до HOME_FROM, потом турник. null — день отдыха. */
+/** С этой даты план пуст: тренировки строим заново после сессии. */
+export const PLAN_CLEARED_FROM = '2026-12-14';
+
+/** Базовый план на дату: зал по будням до HOME_FROM, потом турник, с PLAN_CLEARED_FROM — пусто. */
 export const planFor = date =>
-  date >= BAR_FROM ? BAR_DAY : date >= HOME_FROM ? HOME_DAY : PROGRAM[weekday(fromISO(date))] ?? null;
+  date >= PLAN_CLEARED_FROM ? null
+    : date >= BAR_FROM ? BAR_DAY : date >= HOME_FROM ? HOME_DAY : PROGRAM[weekday(fromISO(date))] ?? null;
 
 /** Недели цикла по порядку. */
 export const WEEK = { HEAVY: 0, VOLUME: 1, PUMP: 2, DELOAD: 3 };

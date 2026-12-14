@@ -725,3 +725,36 @@ body.advent-mode {
 #note-edit::placeholder { color: var(--faded); font-style: italic; }
 .note-delete { display: block; margin: 28px auto 0; padding: 10px 0; font: 600 14px var(--sans); color: #b5523f; }
 .note-delete.confirm { color: #fff; background: #a2493a; padding: 10px 14px; border-radius: 12px; }
+
+/* ---------- Закрытые вкладки ---------- */
+
+.tabs button { position: relative; }
+.tab-lock {
+  position: absolute; top: 6px; right: calc(50% - 20px); width: 15px; height: 15px; display: grid; place-items: center;
+  border-radius: 50%; background: var(--accent); color: var(--accent-ink);
+}
+.tab-lock svg { width: 10px; height: 10px; stroke-width: 2.4; }
+
+.locked-view { display: grid; justify-items: center; text-align: center; padding: 8vh 8px 0; }
+.lock-badge {
+  width: 96px; height: 96px; display: grid; place-items: center; border-radius: 32px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 30%, var(--card)), var(--card));
+  box-shadow: inset 0 0 0 1px var(--line), 0 18px 40px -18px rgba(0, 0, 0, .55);
+  color: var(--accent); animation: lock-breathe 3.2s ease-in-out infinite;
+}
+.lock-badge svg { width: 44px; height: 44px; stroke-width: 1.5; }
+@keyframes lock-breathe { 50% { transform: translateY(-4px); box-shadow: inset 0 0 0 1px var(--line), 0 26px 44px -18px rgba(0, 0, 0, .5); } }
+.locked-view h1 { margin-top: 26px; }
+.locked-view .sub { max-width: 300px; margin: 8px auto 0; line-height: 1.5; }
+.lock-timer { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; width: min(100%, 360px); margin-top: 30px; }
+.lock-timer div { padding: 14px 4px 10px; border-radius: 18px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); }
+.lock-timer b { display: block; font-size: 30px; font-weight: 300; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.lock-timer small { display: block; margin-top: 4px; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+
+/* Мини-таймер над адвентом */
+.advent-timer {
+  display: inline-flex; align-items: center; gap: 6px; margin-bottom: 8px; padding: 6px 12px; border-radius: 999px;
+  background: rgba(255, 244, 220, .1); color: #e8dcff; font-size: 12.5px; font-weight: 500;
+  box-shadow: inset 0 0 0 1px rgba(255, 244, 220, .14);
+}
+.advent-timer b { font-weight: 700; font-variant-numeric: tabular-nums; color: #fff4dc; }

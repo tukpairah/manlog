@@ -4,7 +4,7 @@ import { t, pick, getLang, formatNumber, formatDateLong, formatDateShort, format
 import { EXERCISES, PROGRAM, planFor, prescription } from './program.js';
 import { prefs, store, isViewer, cycleWeek, weightOn, weightBefore, weightsForWeek, isDone, exercisesOn, trainedOn, waterOn, supplementsOn, suppTaken } from './store.js';
 import { lineChart, barChart, sparkline, ring } from './charts.js';
-import { ADVENT_UNTIL, LETTERS, adventActive, adventDays } from './advent.js';
+import { ADVENT_UNTIL, ADVENT_CLOSES, LETTERS, adventActive, adventDays } from './advent.js';
 import { icon } from './icons.js';
 
 const TIMES = ['morning', 'pre', 'post', 'evening', 'bed'];
@@ -39,12 +39,39 @@ export const tabs = () => [
   'journal', 'workout', 'daily', 'progress',
   ...(showAdvent() ? ['advent'] : []),
 ];
+/** Тренировка, режим и прогресс закрыты до конца экзамена Foundations 1 (17 декабря, 16:00). */
+export const LOCKED_UNTIL = new Date('2026-12-17T16:00:00+05:00');
+export const LOCKED_TABS = ['workout', 'daily', 'progress'];
+export const isLocked = tab => LOCKED_TABS.includes(tab) && Date.now() < LOCKED_UNTIL;
+
+/** Сколько осталось до момента: дни, часы, минуты, секунды. */
+export function countdown(until) {
+  const ms = Math.max(0, until - Date.now());
+  return { d: Math.floor(ms / 864e5), h: Math.floor(ms / 36e5) % 24, m: Math.floor(ms / 6e4) % 60, s: Math.floor(ms / 1e3) % 60 };
+}
+const pad2 = n => String(n).padStart(2, '0');
+
+/** Закрытая вкладка: замок и обратный отсчёт. */
+export function lockedView() {
+  const c = countdown(LOCKED_UNTIL);
+  return `
+    <div class="locked-view">
+      <div class="lock-badge">${icon('lock')}</div>
+      <h1>${t('lockedTitle')}</h1>
+      <p class="sub">${t('lockedText')}</p>
+      <div class="lock-timer" data-until="${LOCKED_UNTIL.getTime()}">
+        ${[['d', c.d], ['h', c.h], ['m', c.m], ['s', c.s]].map(([k, v]) =>
+          `<div><b data-unit="${k}">${k === 'd' ? v : pad2(v)}</b><small>${t('unit_' + k)}</small></div>`).join('')}
+      </div>
+    </div>`;
+}
+
 const TAB_ICONS = { workout: 'dumbbell', daily: 'drop', progress: 'trophy', journal: 'book', advent: 'gift' };
 
 /** Нижняя панель строится один раз на язык: так пузырь выбранной вкладки может плавно перетекать. */
 export function nav() {
   const buttons = tabs().map(key =>
-    `<button data-action="tab" data-tab="${key}">${icon(TAB_ICONS[key], 24, 1.6)}${key === 'advent' ? '<i class="dot"></i>' : ''}<span>${t('tabs')[key]}</span></button>`);
+    `<button data-action="tab" data-tab="${key}">${icon(TAB_ICONS[key], 24, 1.6)}${key === 'advent' ? '<i class="dot"></i>' : ''}<span>${t('tabs')[key]}</span>${isLocked(key) ? `<i class="tab-lock">${icon('lock')}</i>` : ''}</button>`);
   return `<span class="bubble" aria-hidden="true"></span>${buttons.join('')}`;
 }
 
@@ -456,6 +483,11 @@ const signpost = () => `
 // Самолётик летит слева направо — из Парижа в Актобе.
 const plane = ``;
 
+export const miniCountdown = until => {
+  const c = countdown(until);
+  return `${c.d}${t('unit_d_short')} ${pad2(c.h)}:${pad2(c.m)}:${pad2(c.s)}`;
+};
+
 export function adventView(ui) {
   const today = todayISO();
   const daysLeft = Math.round((fromISO(ADVENT_UNTIL) - fromISO(today)) / 864e5);
@@ -473,6 +505,7 @@ export function adventView(ui) {
   return `
     <div class="advent">
       ${sky}
+      <div class="advent-timer" data-until="${ADVENT_CLOSES.getTime()}">⏳ ${t('adventCloses')} <b data-mini>${miniCountdown(ADVENT_CLOSES)}</b></div>
       <h1>${t('adventTitle')}</h1>
       <p class="sub">${t('adventSub')(daysLeft)} · ${t('adventTogether')(Math.round((fromISO(today) - fromISO('2026-03-07')) / 864e5))}</p>
       <div class="gift-grid">${tiles}</div>

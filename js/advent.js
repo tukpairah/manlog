@@ -5,6 +5,8 @@ export const ADVENT_FROM = '2026-12-07';
 export const ADVENT_UNTIL = '2026-12-25';
 const TAB_UNTIL = '2026-12-31';
 
+/** Календарь исчезает в полночь на 1 января. */
+export const ADVENT_CLOSES = new Date('2027-01-01T00:00:00+05:00');
 export const adventActive = () => todayISO() >= ADVENT_FROM && todayISO() <= TAB_UNTIL;
 
 /** Письма по датам (французский, абзацы через пустую строку). Пишем по одному в день. */
@@ -16,6 +18,7 @@ export const LETTERS = {
   '2026-12-11': "Mon amour,\n\nJe voulais juste te dire que je suis tellement fier de ma fille forte, travailleuse et érudite ^^ Tu portes tant de choses en même temps, et tu continues d'avancer. Je crois en toi, toujours.\n\nTon petit ami pense à toi toute la journée.\nJe t'aime, жаным ❤️",
   '2026-12-12': "Mon amour,\n\nParfois, je m'arrête et j'imagine notre futur nous ^^ Notre petit chez-nous sous le même toit, les meubles qu'on choisira ensemble, et un jour nos enfants, ce beau mélange de nos deux cultures, qui courront partout en riant. Je nous vois leur lire Harry Potter le soir, puis regarder les films tous ensemble, nous promener, les regarder grandir et être fiers d'eux.\n\nC'est pour ça que tous nos efforts d'aujourd'hui, la distance, les examens, les longues journées sans toi, en valent vraiment la peine. Chaque jour, je travaille pour ce futur nous et pour notre famille.\n\nJe t'aime, жаным 🫶",
   '2026-12-13': "Mon amour,\n\nMa petite guerrière ^^ Encore quelques batailles : lundi les examens, puis mardi et mercredi ton projet. Et jeudi, tu poseras enfin ton épée.\n\nNoël arrive bientôt. Ta famille, le repos, et nous deux qui retrouverons nos longues conversations et nos rires, comme au bord du lac en Malaisie.\n\nPrends soin de toi, mange bien et dors bien. Ton petit ami croit en toi.\nJe t'aime, жаным ❤️",
+  '2026-12-14': "Mon amour,\n\nCinq examens en une seule journée. Tu te rends compte ? Pas tout le monde en serait capable. Toi, tu le fais, avec courage, et sans jamais abandonner.\n\nJe suis tellement fier de toi, mon petit génie ^^ Quoi qu'il arrive aujourd'hui, à mes yeux, tu as déjà gagné.\n\nJe t'aime, жаным ❤️",
 };
 
 /** Все дни календаря: с 7 по 25 декабря. */

@@ -44,7 +44,7 @@ const emptyData = () => ({
   cycleStart: toISO(mondayOf(new Date())),
   weights: {},     // { exerciseId: [{d, w}] }
   sessions: {},    // { date: { done: { exerciseId: true } } }
-  supps: [{ id: 'creatine', name: 'Креатин', dose: '5 г', time: 'morning', days: [0, 1, 2, 3, 4, 5, 6] }],
+  supps: [],
   suppLog: {},     // { date: { suppId: true } }
   sleep: {},       // { date: { bed: 'HH:MM', wake: 'HH:MM' } }
   water: {},       // { date: [ml, ml, …] }
