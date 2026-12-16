@@ -633,6 +633,8 @@ body.advent-mode {
 .letter-place .pin-icon { font-size: 26px; }
 .letter-place b { display: block; font-size: 16px; }
 .letter-place small { display: block; margin-top: 2px; font-size: 12.5px; font-weight: 600; color: #b5562b; }
+.letter-photo { margin: 14px -6px 0; padding: 8px 8px 10px; background: #fff; border-radius: 6px; box-shadow: 0 10px 24px -10px rgba(40, 20, 60, .45); transform: rotate(-1.2deg); }
+.letter-photo img { display: block; width: 100%; border-radius: 3px; }
 .letter-sign { margin: 18px 0 20px; text-align: right; font-style: italic; color: #7a4a2a; }
 #letter-card .btn { background: #3a2a63; color: #ffe6a8; }
 

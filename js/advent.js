@@ -20,6 +20,7 @@ export const LETTERS = {
   '2026-12-13': "Mon amour,\n\nMa petite guerrière ^^ Encore quelques batailles : lundi les examens, puis mardi et mercredi ton projet. Et jeudi, tu poseras enfin ton épée.\n\nNoël arrive bientôt. Ta famille, le repos, et nous deux qui retrouverons nos longues conversations et nos rires, comme au bord du lac en Malaisie.\n\nPrends soin de toi, mange bien et dors bien. Ton petit ami croit en toi.\nJe t'aime, жаным ❤️",
   '2026-12-14': "Mon amour,\n\nCinq examens en une seule journée. Rien que d'y penser, ça fait peur. Pas tout le monde en serait capable. Toi, tu t'en sors, avec courage et sans jamais abandonner.\n\nJe suis tellement fier de toi, ma Française ^^ Quoi qu'il arrive aujourd'hui, à mes yeux, tu as déjà gagné. Je suis avec toi.\n\nJe t'aime, жаным ❤️",
   '2026-12-15': "Mon amour,\n\nJe suis tellement fier de toi. Chaque jour, je vois tout ce que tu portes sur tes épaules, et chaque jour, tu y arrives. Et je suis vraiment heureux d'avoir une fille comme toi à mes côtés.\n\nJe crois en toi et en ta force. Tu es la plus forte de toutes ^^ Encore un tout petit peu, et tu pourras enfin te reposer complètement.\n\nJe t'aime, жаным ❤️",
+  '2026-12-16': "./advent/photos/2026-12-16.jpg\n\nUn jour, ce sera notre réalité.\n\nJ'attends ce jour avec tellement d'impatience. Et nous mettons tous les deux tous nos efforts pour qu'il arrive.\n\nJe t'embrasse 😘",
 };
 
 /** Все дни календаря: с 7 по 25 декабря. */

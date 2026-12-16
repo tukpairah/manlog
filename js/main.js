@@ -128,7 +128,12 @@ function showLetter(date) {
     return `<a class="letter-place" href="${escapeText(url)}" target="_blank" rel="noopener">
       <span class="pin-icon">📍</span><b>${t('openMaps')}</b></a>`;
   };
+  // Абзац-путь к картинке из папки advent превращается в фотографию.
+  const photo = p => /^\.\/advent\/[\w./-]+\.(jpe?g|png|webp)$/i.test(p.trim())
+    ? `<figure class="letter-photo"><img src="${p.trim()}" alt="" loading="lazy"></figure>` : null;
   const body = LETTERS[date].split('\n\n').map(p => {
+    const pic = photo(p);
+    if (pic) return pic;
     const place = maps(p);
     if (place) return place;
     const m = youtube(p);
