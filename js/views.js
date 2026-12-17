@@ -360,23 +360,22 @@ function liftsList(ui) {
     const meta = [dayLabel, trend].filter(Boolean).join(' · ');
 
     rows.push(`
-      <div class="row plain tappable" data-action="toggleLift" data-id="${id}">
-        <div class="row-main"><span>${esc(exerciseName(id))}</span><small>${meta}</small></div>
-        ${sparkline(entries)}
-        <div class="value">${last != null ? `${formatNumber(last)} <small>${t('kg')}</small>` : '—'}</div>
-      </div>`);
-
-    if (ui.openLift === id && entries.length) {
-      rows.push(`<div class="history">${entries.slice(-10).reverse().map(e => `
+      <button class="lift-card ${ui.openLift === id ? 'open' : ''}" data-action="toggleLift" data-id="${id}">
+        <span class="lift-name">${esc(exerciseName(id))}</span>
+        <small class="lift-meta">${meta || '&nbsp;'}</small>
+        <span class="lift-big">${last != null ? `${formatNumber(last)}<small> ${t('kg')}</small>` : '—'}</span>
+        <span class="lift-spark">${sparkline(entries)}</span>
+      </button>`);
+  });
+  const open = ui.openLift && weightsForWeek(ui.openLift, week);
+  const history = open?.length ? `<div class="card lift-history"><div class="history">${open.slice(-10).reverse().map(e => `
         <div class="history-row">
           <span>${formatDateShort(fromISO(e.d))}</span><b>${formatNumber(e.w)} ${t('kg')}</b>
-          <button class="remove owner-only" data-action="removeLiftEntry" data-id="${id}" data-date="${e.d}" aria-label="×">×</button>
-        </div>`).join('')}</div>`);
-    }
-  });
+          <button class="remove owner-only" data-action="removeLiftEntry" data-id="${ui.openLift}" data-date="${e.d}" aria-label="×">×</button>
+        </div>`).join('')}</div></div>` : '';
   const picker = `<div class="segmented" style="margin-bottom:10px">${t('weeks').map((name, i) =>
     `<button class="${i === week ? 'sel' : ''}" data-action="pickLiftWeek" data-week="${i}">${name}</button>`).join('')}</div>`;
-  return `${section(t('lifts'))}${picker}<div class="card">${rows.join('')}</div>`;
+  return `${section(t('lifts'), `${rows.length}`)}${picker}<div class="lift-carousel">${rows.join('')}</div>${history}`;
 }
 
 export function progressView(ui) {
@@ -423,6 +422,31 @@ export const noteDate = iso => capitalize(new Intl.DateTimeFormat(t('locale'), {
   weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
 }).format(new Date(iso)));
 
+/** Четыре сферы жизни в одном круге. */
+const SPHERES = (() => {
+  const q = [['Health', 'h', 70, 78], ['Wealth', 'w', 170, 78], ['Love', 'l', 70, 170], ['Self', 's', 170, 170]];
+  return `
+  <div class="spheres card">
+    <svg viewBox="0 0 240 240" aria-hidden="true">
+      <defs>
+        ${q.map(([, k]) => `<radialGradient id="sg-${k}" cx="${k === 'h' || k === 'l' ? '.15' : '.85'}" cy="${k === 'h' || k === 'w' ? '.15' : '.85'}" r="1"><stop offset="0" class="sg-${k}-a"/><stop offset=".75" class="sg-${k}-b"/></radialGradient>`).join('')}
+        <clipPath id="sphere-clip"><circle cx="120" cy="120" r="100"/></clipPath>
+      </defs>
+      <circle class="sphere-orbit" cx="120" cy="120" r="112"/>
+      <g clip-path="url(#sphere-clip)">
+        <rect x="20" y="20" width="99" height="99" fill="url(#sg-h)"/>
+        <rect x="121" y="20" width="99" height="99" fill="url(#sg-w)"/>
+        <rect x="20" y="121" width="99" height="99" fill="url(#sg-l)"/>
+        <rect x="121" y="121" width="99" height="99" fill="url(#sg-s)"/>
+      </g>
+      <circle class="sphere-ring" cx="120" cy="120" r="100"/>
+      <path class="sphere-cross" d="M120 20V220M20 120H220"/>
+      ${q.map(([name, k, x, y]) => `<text class="sphere-name sn-${k}" x="${x}" y="${y}" text-anchor="middle">${name}</text>`).join('')}
+      <circle class="sphere-core" cx="120" cy="120" r="7"/>
+    </svg>
+  </div>`;
+})();
+
 /** Дневник: страницы с датой, новые сверху. Она читает, он пишет. */
 export function journalView() {
   const notes = [...(store.data.notes || [])].filter(n => n.text.trim()).sort((a, b) => b.at.localeCompare(a.at));
@@ -440,6 +464,7 @@ export function journalView() {
   return `
     <h1>${t('journalTitle')}</h1>
     <p class="sub">${t('journalCount')(notes.length)}</p>
+    ${SPHERES}
     ${isViewer() ? '' : `<button class="diary-new" data-action="newNote">${t('journalNew')}</button>`}
     <div class="diary">${pages || `<p class="diary-empty">${t('journalEmpty')}</p>`}</div>`;
 }

@@ -784,3 +784,45 @@ body.advent-mode {
 
 /* Акцентные кнопки — лаймовые таблетки */
 .diary-new, .btn { border-radius: 999px; }
+
+/* ---------- Карусель рабочих весов ---------- */
+
+.lift-carousel {
+  display: flex; gap: 12px; overflow-x: auto; overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory; scrollbar-width: none;
+  margin: 0 -16px; padding: 8px calc(50% - 115px) 18px;
+  perspective: 900px;
+}
+.lift-carousel::-webkit-scrollbar { display: none; }
+.lift-card {
+  --p: 0; --dir: 0;
+  flex: 0 0 230px; scroll-snap-align: center; scroll-snap-stop: always;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-height: 196px; padding: 20px 20px 16px;
+  text-align: left; border-radius: 28px; background: var(--card); border: 1px solid var(--edge); box-shadow: var(--shadow);
+  transform: scale(calc(1 - var(--p) * .12)) rotateY(calc(var(--dir) * var(--p) * -14deg));
+  opacity: calc(1 - var(--p) * .5);
+  transition: transform .25s ease-out, opacity .25s, border-color .2s;
+}
+.lift-card.open { border-color: var(--accent); }
+.lift-name { font-size: 16px; font-weight: 700; letter-spacing: -.01em; }
+.lift-meta { font-size: 12.5px; color: var(--muted); }
+.lift-big { margin-top: auto; font-size: 44px; font-weight: 700; letter-spacing: -.04em; line-height: 1; }
+.lift-big small { font-size: 16px; font-weight: 600; color: var(--muted); letter-spacing: 0; }
+.lift-spark { width: 100%; height: 30px; color: var(--accent); }
+.lift-spark .spark { width: 100%; height: 30px; }
+.lift-history { margin-top: 2px; }
+
+/* ---------- Круг четырёх сфер ---------- */
+
+.spheres { display: grid; place-items: center; margin: 4px 0 16px; padding: 18px 0; }
+.spheres svg { width: min(78vw, 260px); height: auto; overflow: visible; }
+.sphere-orbit { fill: none; stroke: color-mix(in srgb, var(--text) 18%, transparent); stroke-width: 1; stroke-dasharray: 2 6; transform-origin: 120px 120px; animation: orbit 40s linear infinite; }
+@keyframes orbit { to { transform: rotate(360deg); } }
+.sphere-ring { fill: none; stroke: color-mix(in srgb, var(--text) 14%, transparent); stroke-width: 1; }
+.sphere-cross { stroke: color-mix(in srgb, var(--text) 12%, transparent); stroke-width: 1; }
+.sphere-name { font: 700 17px var(--sans); letter-spacing: -.01em; fill: var(--text); dominant-baseline: middle; }
+.sphere-core { fill: var(--accent); filter: drop-shadow(0 0 8px color-mix(in srgb, var(--accent) 70%, transparent)); }
+.sg-h-a { stop-color: #dcf866; stop-opacity: .5; } .sg-h-b { stop-color: #dcf866; stop-opacity: .03; }
+.sg-w-a { stop-color: #ffd36b; stop-opacity: .45; }  .sg-w-b { stop-color: #ffd36b; stop-opacity: .03; }
+.sg-l-a { stop-color: #ff8fb1; stop-opacity: .45; }  .sg-l-b { stop-color: #ff8fb1; stop-opacity: .03; }
+.sg-s-a { stop-color: #a99cff; stop-opacity: .5; } .sg-s-b { stop-color: #a99cff; stop-opacity: .03; }
