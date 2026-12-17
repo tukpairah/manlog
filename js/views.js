@@ -29,6 +29,7 @@ export function header() {
         <button class="icon-btn ${prefs.snow ? '' : 'off'}" data-action="toggleSnow" aria-label="${t('snow')}">${icon('snow', 18, 1.6)}</button>
         <button class="icon-btn" data-action="openSettings" aria-label="${t('settings')}">${icon('more', 20, 1.6)}</button>
       </div>
+      ${PINE}
     </div>
     ${isViewer() ? `<p class="banner">${t('viewing')}</p>` : ''}`;
 }
@@ -72,8 +73,46 @@ const TAB_ICONS = { workout: 'dumbbell', daily: 'drop', progress: 'trophy', jour
 export function nav() {
   const buttons = tabs().map(key =>
     `<button data-action="tab" data-tab="${key}">${icon(TAB_ICONS[key], 24, 1.6)}${key === 'advent' ? `<i class="dot"></i><i class="tab-timer" data-tab-timer>${shortLeft(ADVENT_CLOSES)}</i>` : ''}<span>${t('tabs')[key]}</span>${isLocked(key) ? `<i class="tab-lock">${icon('lock')}</i>` : ''}</button>`);
-  return `<span class="bubble" aria-hidden="true"></span>${buttons.join('')}`;
+  return `<span class="bubble" aria-hidden="true"></span>${GARLAND}${buttons.join('')}`;
 }
+
+// Гирлянда: провод провисает вдоль верхнего и нижнего края панели, огоньки золотые и сиреневые.
+const GARLAND = (() => {
+  const wave = y => `M0 ${y}` + Array.from({ length: 6 }, (_, i) => ` Q${i * 100 / 6 + 100 / 12} ${y + (y ? 4 : -4)} ${(i + 1) * 100 / 6} ${y}`).join('');
+  const lights = [];
+  for (const [top, n] of [[0, 9], [100, 7]]) {
+    for (let i = 0; i < n; i++) {
+      const x = 4 + i * (92 / (n - 1)) + (top ? 3 : 0);
+      lights.push(`<i class="${(i + (top ? 1 : 0)) % 3 === 1 ? 'v' : ''}" style="left:${x.toFixed(1)}%;top:${top ? 'calc(100% + 2px)' : '-2px'};animation-delay:${((i * .37) % 2.6).toFixed(2)}s"></i>`);
+    }
+  }
+  return `<span class="nav-garland" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="${wave(0)}"/><path d="${wave(100)}"/></svg>${lights.join('')}</span>`;
+})();
+
+// Еловая ветка с игрушками: звёздочка и фиолетовый кубик с </>.
+const PINE = `
+  <svg class="pine" viewBox="0 0 104 88" aria-hidden="true">
+    <defs>
+      <linearGradient id="star-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#a9adbb"/></linearGradient>
+      <linearGradient id="cube-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a493ff"/><stop offset="1" stop-color="#6a4fe0"/></linearGradient>
+    </defs>
+    <g stroke-linecap="round">
+      <path d="M100 2 C80 8 62 10 40 6" stroke="#3b2a1f" stroke-width="2" fill="none"/>
+      ${Array.from({ length: 16 }, (_, i) => {
+        const x = 96 - i * 3.6, y = 3 + Math.sin(i / 3) * 1.8 + (i > 8 ? 2 : 0);
+        return `<path d="M${x} ${y} l-7 ${7 + (i % 3)}" stroke="${i % 2 ? '#2e6a4c' : '#1f4f39'}" stroke-width="1.6"/><path d="M${x} ${y} l-6 -${4 + (i % 2)}" stroke="${i % 2 ? '#24573f' : '#336f52'}" stroke-width="1.4"/>`;
+      }).join('')}
+    </g>
+    <g class="orn">
+      <line x1="58" y1="9" x2="58" y2="34" stroke="#c8ccd6" stroke-width=".8"/>
+      <path d="M58 34 L61 44 L70 47 L61 50 L58 60 L55 50 L46 47 L55 44 Z" fill="url(#star-g)"/>
+    </g>
+    <g class="orn b">
+      <line x1="76" y1="8" x2="76" y2="40" stroke="#c8ccd6" stroke-width=".8"/>
+      <rect x="64" y="40" width="24" height="24" rx="6" fill="url(#cube-g)" transform="rotate(8 76 52)"/>
+      <text x="76" y="56" text-anchor="middle" font-size="10" font-weight="700" fill="#fff" font-family="Onest, sans-serif" transform="rotate(8 76 52)">&lt;/&gt;</text>
+    </g>
+  </svg>`;
 
 const section = (left, right = '') => `<div class="section"><span>${left}</span><span>${right}</span></div>`;
 

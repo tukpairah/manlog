@@ -3,43 +3,48 @@
    Helvetica Neue везде: плотные заголовки и лёгкие крупные цифры. */
 
 /* ---------- Темы ---------- */
+/* Ночной новогодний стиль: почти чёрный фон, графитовые карточки, лаймовый акцент,
+   белая «таблетка» выбранной вкладки, гирлянда и еловая ветка. Шрифт Onest. */
 
 :root {
-  --bg: #f2ebdd;            /* светлый беж */
-  --card: #faf6ee;
-  --fill: #ebe2d0;
-  --line: rgba(27, 51, 38, .11);
-  --edge: rgba(27, 51, 38, .07);
-  --text: #1b3326;          /* тёмно-зелёный текст */
-  --muted: #6f6c5d;
-  --accent: #1f3d2d;
-  --accent-ink: #f2ebdd;
-  --up: #3f6b45;
-  --down: #9a5a3e;
-  --snow: #9fb3a5;
+  --bg: #f3f3f0;
+  --card: #ffffff;
+  --fill: #ececea;
+  --line: rgba(17, 17, 20, .09);
+  --edge: rgba(17, 17, 20, .07);
+  --text: #121215;
+  --muted: #74747c;
+  --accent: #d4f24a;        /* лайм */
+  --accent-ink: #121215;
+  --pill: #121215;          /* выбранная вкладка */
+  --pill-ink: #ffffff;
+  --up: #4f9a2a;
+  --down: #d0573f;
+  --snow: #b9bcc6;
   --drift: #ffffff;
-  --shadow: 0 1px 2px rgba(27, 51, 38, .05), 0 8px 24px rgba(27, 51, 38, .07);
-  /* Helvetica Neue встроена в iPhone и Mac; на остальных устройствах — Arial */
-  --serif: 'Helvetica Neue', Helvetica, Arial, sans-serif;
-  --sans: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 10px 30px rgba(0, 0, 0, .06);
+  --serif: 'Onest', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --sans: 'Onest', 'Helvetica Neue', Helvetica, Arial, sans-serif;
   color-scheme: light;
 }
 
 :root[data-theme="dark"] {
-  --bg: #0e1c15;            /* почти чёрно-зелёный */
-  --card: #152a1f;
-  --fill: #1b3226;
-  --line: rgba(232, 220, 196, .12);
-  --edge: rgba(232, 220, 196, .08);
-  --text: #ece2cc;          /* бежевый текст */
-  --muted: #a3a08c;
-  --accent: #c8b082;        /* приглушённое золото */
-  --accent-ink: #0e1c15;
-  --up: #b9cf9e;
-  --down: #d9a38c;
-  --snow: #f1e9d6;
-  --drift: #f3eee2;
-  --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 10px 30px rgba(0, 0, 0, .3);
+  --bg: #0d0d10;
+  --card: #17171b;
+  --fill: #222227;
+  --line: rgba(255, 255, 255, .08);
+  --edge: rgba(255, 255, 255, .06);
+  --text: #f5f5f6;
+  --muted: #8d8d96;
+  --accent: #dcf866;
+  --accent-ink: #101012;
+  --pill: #ffffff;
+  --pill-ink: #101012;
+  --up: #c4ef5a;
+  --down: #ff8a70;
+  --snow: #c9cbd6;
+  --drift: #e9eaf0;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 14px 40px rgba(0, 0, 0, .35);
   color-scheme: dark;
 }
 
@@ -70,7 +75,7 @@ main {
 
 #snow { position: fixed; inset: 0; z-index: 4; pointer-events: none; }
 
-h1 { margin: 2px 4px 6px; font: 600 34px/1.1 var(--serif); letter-spacing: -.025em; text-wrap: balance; }
+h1 { margin: 2px 4px 6px; font: 700 34px/1.1 var(--serif); letter-spacing: -.03em; text-wrap: balance; }
 
 .sub { margin: 0 4px 18px; min-height: 1px; font-size: 15px; color: var(--muted); }
 .note { margin: 7px 16px 0; font-size: 13px; color: var(--muted); }
@@ -105,7 +110,7 @@ button, .row.tappable { transition: transform .2s ease, background-color .2s, op
 
 /* ---------- Карточки и списки ---------- */
 
-.card, .tile { background: var(--card); border: 1px solid var(--edge); border-radius: 18px; box-shadow: var(--shadow); }
+.card, .tile { background: var(--card); border: 1px solid var(--edge); border-radius: 24px; box-shadow: var(--shadow); }
 .card { overflow: hidden; }
 .card.pad { padding: 18px; }
 
@@ -331,7 +336,7 @@ button, .row.tappable { transition: transform .2s ease, background-color .2s, op
   font-weight: 500;
   color: var(--muted);
 }
-.tabs button.sel { color: var(--text); }
+.tabs button.sel { color: var(--pill-ink); }
 
 /* Точка на вкладке адвента, пока сегодняшнее письмо не открыто */
 .tabs .dot { display: none; position: absolute; top: 6px; right: calc(50% + 10px); width: 8px; height: 8px; border-radius: 50%; background: #c9483b; box-shadow: 0 0 0 2px var(--card); }
@@ -345,7 +350,8 @@ button, .row.tappable { transition: transform .2s ease, background-color .2s, op
   left: 5px;
   width: calc((100% - 10px) / var(--tabs, 3));
   border-radius: 23px;
-  background: var(--fill);
+  background: var(--pill);
+  box-shadow: 0 6px 18px -6px rgba(0, 0, 0, .45);
   transform: translateX(calc(var(--tab, 0) * 100%));
   transition: transform .35s cubic-bezier(.3, 1.2, .5, 1);
 }
@@ -759,3 +765,30 @@ body.advent-mode {
   background: var(--accent); color: var(--accent-ink); font: 700 9.5px/1.4 var(--sans); font-style: normal;
   font-variant-numeric: tabular-nums; white-space: nowrap;
 }
+
+/* ---------- Гирлянда вокруг вкладок и еловая ветка ---------- */
+
+.tabs { overflow: visible; }
+.nav-garland { position: absolute; inset: -9px -8px; pointer-events: none; z-index: 2; }
+.nav-garland svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.nav-garland path { fill: none; stroke: color-mix(in srgb, var(--text) 22%, transparent); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.nav-garland i {
+  position: absolute; width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-radius: 50%;
+  background: #ffd986; box-shadow: 0 0 6px 2px rgba(255, 210, 120, .75);
+  animation: twinkle-light 2.6s ease-in-out infinite;
+}
+.nav-garland i.v { background: #b3a6ff; box-shadow: 0 0 6px 2px rgba(160, 140, 255, .7); }
+@keyframes twinkle-light { 50% { opacity: .35; transform: scale(.75); } }
+
+.top { position: relative; }
+.pine {
+  position: absolute; right: -6px; top: 38px; z-index: 3; width: 138px; height: 117px; pointer-events: none; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .35));
+  transform-origin: 70% 0;
+}
+.pine .orn { transform-box: fill-box; transform-origin: 50% 0; animation: orn-swing 4s ease-in-out infinite; }
+.pine .orn.b { animation-duration: 5s; animation-delay: -1.2s; }
+@keyframes orn-swing { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+body.advent-mode .pine { display: none; }
+
+/* Акцентные кнопки — лаймовые таблетки */
+.diary-new, .btn { border-radius: 999px; }
