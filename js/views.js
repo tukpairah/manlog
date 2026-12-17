@@ -90,6 +90,18 @@ const GARLAND = (() => {
 
 // Еловая ветка с игрушками: звёздочка и фиолетовый кубик с </>.
 
+/** Раскрывающийся блок: заголовок-плашка и содержимое, которое плавно выезжает. */
+const accordion = (key, title, content, hint = '') => {
+  const open = Boolean(ui_acc()[key]);
+  return `
+    <button class="acc-head ${open ? 'open' : ''}" data-action="toggleAcc" data-key="${key}">
+      <span>${title}</span><span class="acc-right">${hint ? `<small>${hint}</small>` : ''}<i class="chev">${icon('chevron', 18, 2)}</i></span>
+    </button>
+    <div class="acc ${open ? 'open' : ''}"><div class="acc-inner"><div class="acc-body">${content}</div></div></div>`;
+};
+let uiRef = {};
+const ui_acc = () => uiRef.acc || {};
+
 const section = (left, right = '') => `<div class="section"><span>${left}</span><span>${right}</span></div>`;
 
 const checkRow = ({ on, action, attrs, title, subtitle, trailing = '' }) => `
@@ -285,8 +297,7 @@ function bodyCard() {
   const body = store.data.body;
   const current = body.at(-1)?.w ?? null;
   const change = body.length > 1 ? current - body[0].w : null;
-  return `
-    ${section(t('bodyWeight'))}
+  return accordion('body', t('bodyWeight'), `
     <div class="card pad">
       <div class="big-number"><b>${current != null ? formatNumber(current) : '—'}</b><span>${t('kg')}</span></div>
       ${change != null ? `<div class="delta ${change >= 0 ? 'up' : 'down'}">${signed(change, t('kg'))} ${t('sinceStart')}</div>` : ''}
@@ -295,7 +306,7 @@ function bodyCard() {
         <input type="number" inputmode="decimal" step="0.1" id="body-weight" placeholder="${t('kg')}" aria-label="${t('bodyWeight')}">
         <button data-action="logBodyWeight">${t('log')}</button>
       </div>
-    </div>`;
+    </div>`, current != null ? `${formatNumber(current)} ${t('kg')}` : '');
 }
 
 function monthTiles(days) {
@@ -375,11 +386,7 @@ function liftsList(ui) {
   });
   const picker = `<div class="segmented" style="margin-bottom:10px">${t('weeks').map((name, i) =>
     `<button class="${i === week ? 'sel' : ''}" data-action="pickLiftWeek" data-week="${i}">${name}</button>`).join('')}</div>`;
-  return `
-    <button class="acc-head ${ui.liftsOpen ? 'open' : ''}" data-action="toggleLifts">
-      <span>${t('lifts')}</span><i class="chev">${icon('chevron', 18, 2)}</i>
-    </button>
-    <div class="acc ${ui.liftsOpen ? 'open' : ''}"><div class="acc-inner"><div class="acc-body">${picker}<div class="card">${rows.join('')}</div></div></div></div>`;
+  return accordion('lifts', t('lifts'), `${picker}<div class="card">${rows.join('')}</div>`);
 }
 
 /** Четыре сферы жизни в одном круге. */
@@ -408,6 +415,7 @@ const SPHERES = (() => {
 })();
 
 export function progressView(ui) {
+  uiRef = ui;
   const days = lastDays(30);
   return `<h1>${t('progress')}</h1><p class="sub"></p>${bodyCard()}${monthTiles(days)}${trendCharts(days)}${liftsList(ui)}${SPHERES}`;
 }

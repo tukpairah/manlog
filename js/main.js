@@ -298,16 +298,19 @@ const actions = {
     commit();
   },
   // Раскрыть «Рабочие веса»: плавно выезжает; при закрытии — короткий отскок и плавно складывается.
-  toggleLifts(el) {
+  // Раскрывающиеся блоки: плавно выезжают; при закрытии — короткий отскок и плавно складываются.
+  toggleAcc(el) {
+    const key = el.dataset.key;
     const acc = el.nextElementSibling;
-    ui.liftsOpen = !ui.liftsOpen;
-    el.classList.toggle('open', ui.liftsOpen);
-    if (ui.liftsOpen) {
+    ui.acc = ui.acc || {};
+    const open = (ui.acc[key] = !ui.acc[key]);
+    el.classList.toggle('open', open);
+    if (open) {
       acc.classList.remove('closing');
       acc.classList.add('open');
     } else {
       acc.classList.add('closing');
-      setTimeout(() => { if (!ui.liftsOpen) { acc.classList.remove('open', 'closing'); } }, 220);
+      setTimeout(() => { if (!ui.acc[key]) acc.classList.remove('open', 'closing'); }, 220);
     }
     return false;
   },

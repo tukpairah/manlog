@@ -788,12 +788,14 @@ body.advent-mode {
 /* ---------- Раскрывающийся блок «Рабочие веса» ---------- */
 
 .acc-head {
-  display: flex; align-items: center; justify-content: space-between; width: 100%; margin-top: 22px; padding: 16px 18px;
+  display: flex; align-items: center; justify-content: space-between; width: 100%; margin-top: 14px; padding: 16px 18px;
   border-radius: 22px; background: var(--card); border: 1px solid var(--edge); box-shadow: var(--shadow);
   font-size: 17px; font-weight: 700; letter-spacing: -.01em; text-align: left;
   transition: border-radius .35s, border-color .3s;
 }
 .acc-head.open { border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+.acc-right { display: flex; align-items: center; gap: 10px; }
+.acc-right small { font-size: 14px; font-weight: 600; color: var(--muted); }
 .acc-head .chev { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--fill); color: var(--muted); transition: transform .45s cubic-bezier(.3, 1.4, .5, 1), background .3s, color .3s; }
 .acc-head.open .chev { transform: rotate(180deg); background: var(--accent); color: var(--accent-ink); }
 .acc-head:active { transform: scale(.985); }
