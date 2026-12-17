@@ -147,6 +147,8 @@ export async function pull(preferRemote = false) {
     if (takeRemote) {
       store.changed = remoteTime !== localTime || roleChanged;
       store.data = normalize(remote);
+      // У зрителя записи из кэша тоже не пропадают, пока владелец их не удалил.
+      if (role === 'viewer') Object.assign(store.data, mergeNotes(local, remote));
       if (role === 'owner') {
         // Записи дневника не теряются: что есть только на этом устройстве, добавляется в облако.
         const merged = mergeNotes(local, remote);

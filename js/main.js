@@ -404,7 +404,7 @@ const actions = {
 // Действия, которые меняют журнал: в режиме просмотра они недоступны.
 const WRITE_ACTIONS = new Set([
   'toggleExercise', 'removeLiftEntry', 'toggleEdit', 'removeExercise', 'addExercise', 'addWater', 'undoWater', 'toggleSupplement', 'saveSleep',
-  'logBodyWeight', 'setWeek', 'addSupplement', 'removeSupplement', 'exportBackup', 'newNote', 'deleteNote', 'editNote', 'finishEdit',
+  'logBodyWeight', 'setWeek', 'addSupplement', 'removeSupplement', 'newNote', 'deleteNote', 'editNote', 'finishEdit',
 ]);
 
 document.addEventListener('click', async event => {

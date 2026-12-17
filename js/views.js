@@ -640,11 +640,9 @@ export function settingsView() {
       ${syncForm}
     </div>
 
-    <div class="owner-only">
-      ${section(t('backup'))}
-      <div class="card">
-        <button class="row plain tappable" style="width:100%;color:var(--accent)" data-action="exportBackup">${t('saveBackup')}</button>
-        <label class="row plain tappable" style="color:var(--accent)">${t('restoreBackup')}<input type="file" accept=".json,application/json" data-input="backup" hidden></label>
-      </div>
+    ${section(t('backup'))}
+    <div class="card">
+      <button class="row plain tappable" style="width:100%;color:var(--accent)" data-action="exportBackup">${t('saveBackup')}</button>
+      <label class="row plain tappable owner-only" style="color:var(--accent)">${t('restoreBackup')}<input type="file" accept=".json,application/json" data-input="backup" hidden></label>
     </div>`;
 }
