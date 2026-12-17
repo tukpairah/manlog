@@ -31,6 +31,8 @@ export const EXERCISES = {
   scappull:  { ru: 'Лопаточные подтягивания',      en: 'Scapular pull-ups',      fr: 'Tractions scapulaires', bar: true },
   chinhold:  { ru: 'Вис в верхней точке',          en: 'Chin-up hold',           fr: 'Maintien en haut de la barre', bar: true },
   deadhang:  { ru: 'Вис на турнике',               en: 'Dead hang',              fr: 'Suspension à la barre', bar: true },
+  closepull: { ru: 'Подтягивания узким хватом',    en: 'Close-grip pull-ups',    fr: 'Tractions prise serrée', bar: true },
+  armhang:   { ru: 'Вис на одной руке',            en: 'One-arm hang',           fr: 'Suspension à un bras', bar: true },
 };
 
 // compound: базовое упражнение (меняет повторы в тяжёлую неделю и в памп)
@@ -88,10 +90,28 @@ export const BAR_DAY = {
 /** С этой даты план пуст: тренировки строим заново после сессии. */
 export const PLAN_CLEARED_FROM = '2026-12-14';
 
+/** Планы на конкретные даты: важнее всего остального. */
+export const DATED = {
+  '2026-12-18': {
+    title: { ru: 'Спина и руки · час', en: 'Back & arms · 1 h', fr: 'Dos et bras · 1 h' },
+    home: true,
+    exercises: [
+      ex('scappull', 2, '12'),  // разминка
+      ex('pullup', 5, 'max'),   // широчайшие, отдых 2–2,5 мин
+      ex('chinup', 4, 'max'),   // бицепс, отдых 2 мин
+      ex('closepull', 3, 'max'),// середина спины, отдых 90 сек
+      ex('negpull', 3, '5'),    // вниз 4–5 секунд
+      ex('chinhold', 3, 'max'), // подбородок над турником
+      ex('deadhang', 3, 'max'), // хват и предплечья
+      ex('armhang', 2, 'max'),  // на каждую руку
+    ],
+  },
+};
+
 /** Базовый план на дату: зал по будням до HOME_FROM, потом турник, с PLAN_CLEARED_FROM — пусто. */
 export const planFor = date =>
-  date >= PLAN_CLEARED_FROM ? null
-    : date >= BAR_FROM ? BAR_DAY : date >= HOME_FROM ? HOME_DAY : PROGRAM[weekday(fromISO(date))] ?? null;
+  DATED[date] ?? (date >= PLAN_CLEARED_FROM ? null
+    : date >= BAR_FROM ? BAR_DAY : date >= HOME_FROM ? HOME_DAY : PROGRAM[weekday(fromISO(date))] ?? null);
 
 /** Недели цикла по порядку. */
 export const WEEK = { HEAVY: 0, VOLUME: 1, PUMP: 2, DELOAD: 3 };
