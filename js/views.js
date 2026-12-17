@@ -90,29 +90,48 @@ const GARLAND = (() => {
 })();
 
 // Еловая ветка с игрушками: звёздочка и фиолетовый кубик с </>.
-const PINE = `
-  <svg class="pine" viewBox="0 0 104 88" aria-hidden="true">
+// Пышная еловая ветка: основная ветка, боковые веточки, три слоя хвои, шишка, игрушки на ниточках.
+const PINE = (() => {
+  const needles = [];
+  const greens = ['#123826', '#1b4a33', '#24603f', '#2f7650', '#3e8d61'];
+  const twig = (x0, y0, x1, y1, n, len) => {
+    for (let i = 0; i <= n; i++) {
+      const k = i / n, x = x0 + (x1 - x0) * k, y = y0 + (y1 - y0) * k;
+      const l = len * (1 - k * .35);
+      for (const [dx, dy, layer] of [[-.55, 1, 0], [-.7, -.55, 1], [-.25, 1.1, 2], [-.85, .2, 3]]) {
+        const c = greens[(i + layer * 2) % greens.length];
+        needles.push(`<path d="M${x.toFixed(1)} ${y.toFixed(1)} l${(dx * l).toFixed(1)} ${(dy * l * .8).toFixed(1)}" stroke="${c}" stroke-width="${(1.7 - layer * .2).toFixed(1)}"/>`);
+      }
+    }
+  };
+  twig(132, 4, 30, 16, 34, 12);      // основная ветка
+  twig(104, 8, 80, 26, 9, 9);        // боковые веточки
+  twig(78, 11, 52, 30, 8, 8);
+  twig(116, 6, 102, 22, 6, 8);
+  twig(56, 13, 34, 26, 6, 7);
+  return `
+  <svg class="pine" viewBox="0 0 136 118" aria-hidden="true">
     <defs>
       <linearGradient id="star-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#a9adbb"/></linearGradient>
       <linearGradient id="cube-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a493ff"/><stop offset="1" stop-color="#6a4fe0"/></linearGradient>
+      <radialGradient id="cone-g" cx=".35" cy=".3"><stop offset="0" stop-color="#9a6a3f"/><stop offset="1" stop-color="#4a2c17"/></radialGradient>
     </defs>
-    <g stroke-linecap="round">
-      <path d="M100 2 C80 8 62 10 40 6" stroke="#3b2a1f" stroke-width="2" fill="none"/>
-      ${Array.from({ length: 16 }, (_, i) => {
-        const x = 96 - i * 3.6, y = 3 + Math.sin(i / 3) * 1.8 + (i > 8 ? 2 : 0);
-        return `<path d="M${x} ${y} l-7 ${7 + (i % 3)}" stroke="${i % 2 ? '#2e6a4c' : '#1f4f39'}" stroke-width="1.6"/><path d="M${x} ${y} l-6 -${4 + (i % 2)}" stroke="${i % 2 ? '#24573f' : '#336f52'}" stroke-width="1.4"/>`;
-      }).join('')}
-    </g>
+    <path d="M134 3 C100 8 70 12 28 16" stroke="#3b2a1f" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <g stroke-linecap="round">${needles.join('')}</g>
+    <ellipse cx="92" cy="24" rx="4.5" ry="7" fill="url(#cone-g)" transform="rotate(-12 92 24)"/>
+    <path d="M89 20h6M88.5 24h7M89 28h6" stroke="#2b190c" stroke-width=".8" opacity=".6"/>
+    <circle cx="66" cy="26" r="2.4" fill="#d8443a"/><circle cx="70" cy="28" r="2" fill="#e85a4c"/>
     <g class="orn">
-      <line x1="58" y1="9" x2="58" y2="34" stroke="#c8ccd6" stroke-width=".8"/>
-      <path d="M58 34 L61 44 L70 47 L61 50 L58 60 L55 50 L46 47 L55 44 Z" fill="url(#star-g)"/>
+      <line x1="64" y1="18" x2="64" y2="40" stroke="#c8ccd6" stroke-width=".8"/>
+      <path d="M64 40 L67.5 51 L78 54.5 L67.5 58 L64 69 L60.5 58 L50 54.5 L60.5 51 Z" fill="url(#star-g)"/>
     </g>
     <g class="orn b">
-      <line x1="76" y1="8" x2="76" y2="40" stroke="#c8ccd6" stroke-width=".8"/>
-      <rect x="64" y="40" width="24" height="24" rx="6" fill="url(#cube-g)" transform="rotate(8 76 52)"/>
-      <text x="76" y="56" text-anchor="middle" font-size="10" font-weight="700" fill="#fff" font-family="Onest, sans-serif" transform="rotate(8 76 52)">&lt;/&gt;</text>
+      <line x1="86" y1="22" x2="86" y2="46" stroke="#c8ccd6" stroke-width=".8"/>
+      <rect x="73" y="46" width="26" height="26" rx="7" fill="url(#cube-g)" transform="rotate(8 86 59)"/>
+      <text x="86" y="63.5" text-anchor="middle" font-size="11" font-weight="700" fill="#fff" font-family="Onest, sans-serif" transform="rotate(8 86 59)">&lt;/&gt;</text>
     </g>
   </svg>`;
+})();
 
 const section = (left, right = '') => `<div class="section"><span>${left}</span><span>${right}</span></div>`;
 
