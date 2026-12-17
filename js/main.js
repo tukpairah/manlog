@@ -16,7 +16,7 @@ const $ = selector => document.querySelector(selector);
 /* ---------- Состояние экрана ---------- */
 
 const ui = {
-  tab: 'journal',
+  tab: 'workout',
   day: weekday(new Date()), // какой день недели открыт на вкладке «Тренировка»
   openLift: null,           // раскрытая история упражнения на вкладке «Прогресс»
   settingsOpen: false,
@@ -44,7 +44,7 @@ function render() {
   document.body.classList.toggle('advent-mode', ui.tab === 'advent');
   $('meta[name="theme-color"]').content = '#0d0d10';
 
-  if (!tabs().includes(ui.tab)) ui.tab = 'journal';
+  if (!tabs().includes(ui.tab)) ui.tab = 'workout';
   const animate = ui.tab !== ui.renderedTab;
   $('#view').innerHTML = `<div class="${animate ? 'fade-in' : ''}">${header()}${isLocked(ui.tab) ? lockedView() : VIEWS[ui.tab](ui)}</div>`;
   ui.renderedTab = ui.tab;
