@@ -21,7 +21,7 @@ export const LETTERS = {
   '2026-12-14': "Mon amour,\n\nCinq examens en une seule journée. Rien que d'y penser, ça fait peur. Pas tout le monde en serait capable. Toi, tu t'en sors, avec courage et sans jamais abandonner.\n\nJe suis tellement fier de toi, ma Française ^^ Quoi qu'il arrive aujourd'hui, à mes yeux, tu as déjà gagné. Je suis avec toi.\n\nJe t'aime, жаным ❤️",
   '2026-12-15': "Mon amour,\n\nJe suis tellement fier de toi. Chaque jour, je vois tout ce que tu portes sur tes épaules, et chaque jour, tu y arrives. Et je suis vraiment heureux d'avoir une fille comme toi à mes côtés.\n\nJe crois en toi et en ta force. Tu es la plus forte de toutes ^^ Encore un tout petit peu, et tu pourras enfin te reposer complètement.\n\nJe t'aime, жаным ❤️",
   '2026-12-16': "./advent/photos/2026-12-16.jpg\n\nUn jour, ce sera notre réalité.\n\nJ'attends ce jour avec tellement d'impatience. Et nous mettons tous les deux tous nos efforts pour qu'il arrive.\n\nJe t'embrasse 😘",
-  '2026-12-17': "./advent/photos/2026-12-17.jpg\n\nNotre tout premier rendez-vous. Le 7 mars.\n\nUn restaurant français, la « tarte tatin » que j'appelais « tatarin » ^^, et ma main qui cherchait le bon moment pour prendre la tienne.\n\nJe m'en souviens comme si c'était hier.\nJe t'aime, жаным ❤️",
+  '2026-12-17': "./advent/photos/2026-12-17.jpg\n\nNotre premier rendez-vous ❤️",
 };
 
 /** Все дни календаря: с 7 по 25 декабря. */
