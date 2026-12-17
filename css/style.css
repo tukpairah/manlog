@@ -810,3 +810,18 @@ body.advent-mode {
   45% { transform: translateY(6px) scale(1.01); opacity: 1; }
   100% { transform: translateY(-18px) scale(.98); opacity: 0; }
 }
+
+/* ---------- Круг четырёх сфер ---------- */
+
+.spheres { display: grid; place-items: center; margin: 26px 0 8px; padding: 22px 0; }
+.spheres svg { width: min(78vw, 260px); height: auto; overflow: visible; }
+.sphere-orbit { fill: none; stroke: color-mix(in srgb, var(--text) 18%, transparent); stroke-width: 1; stroke-dasharray: 2 6; transform-origin: 120px 120px; animation: orbit 40s linear infinite; }
+@keyframes orbit { to { transform: rotate(360deg); } }
+.sphere-ring { fill: none; stroke: color-mix(in srgb, var(--text) 14%, transparent); stroke-width: 1; }
+.sphere-cross { stroke: color-mix(in srgb, var(--text) 12%, transparent); stroke-width: 1; }
+.sphere-name { font: 700 17px var(--sans); letter-spacing: -.01em; fill: var(--text); dominant-baseline: middle; }
+.sphere-core { fill: var(--accent); filter: drop-shadow(0 0 8px color-mix(in srgb, var(--accent) 70%, transparent)); }
+.sg-h-a { stop-color: #dcf866; stop-opacity: .5; } .sg-h-b { stop-color: #dcf866; stop-opacity: .03; }
+.sg-w-a { stop-color: #ffd36b; stop-opacity: .45; }  .sg-w-b { stop-color: #ffd36b; stop-opacity: .03; }
+.sg-l-a { stop-color: #ff8fb1; stop-opacity: .45; }  .sg-l-b { stop-color: #ff8fb1; stop-opacity: .03; }
+.sg-s-a { stop-color: #a99cff; stop-opacity: .5; } .sg-s-b { stop-color: #a99cff; stop-opacity: .03; }

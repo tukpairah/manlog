@@ -382,9 +382,34 @@ function liftsList(ui) {
     <div class="acc ${ui.liftsOpen ? 'open' : ''}"><div class="acc-inner"><div class="acc-body">${picker}<div class="card">${rows.join('')}</div></div></div></div>`;
 }
 
+/** Четыре сферы жизни в одном круге. */
+const SPHERES = (() => {
+  const q = [['Health', 'h', 70, 78], ['Wealth', 'w', 170, 78], ['Love', 'l', 70, 170], ['Self', 's', 170, 170]];
+  return `
+  <div class="spheres card">
+    <svg viewBox="0 0 240 240" aria-hidden="true">
+      <defs>
+        ${q.map(([, k]) => `<radialGradient id="sg-${k}" cx="${k === 'h' || k === 'l' ? '.15' : '.85'}" cy="${k === 'h' || k === 'w' ? '.15' : '.85'}" r="1"><stop offset="0" class="sg-${k}-a"/><stop offset=".75" class="sg-${k}-b"/></radialGradient>`).join('')}
+        <clipPath id="sphere-clip"><circle cx="120" cy="120" r="100"/></clipPath>
+      </defs>
+      <circle class="sphere-orbit" cx="120" cy="120" r="112"/>
+      <g clip-path="url(#sphere-clip)">
+        <rect x="20" y="20" width="99" height="99" fill="url(#sg-h)"/>
+        <rect x="121" y="20" width="99" height="99" fill="url(#sg-w)"/>
+        <rect x="20" y="121" width="99" height="99" fill="url(#sg-l)"/>
+        <rect x="121" y="121" width="99" height="99" fill="url(#sg-s)"/>
+      </g>
+      <circle class="sphere-ring" cx="120" cy="120" r="100"/>
+      <path class="sphere-cross" d="M120 20V220M20 120H220"/>
+      ${q.map(([name, k, x, y]) => `<text class="sphere-name sn-${k}" x="${x}" y="${y}" text-anchor="middle">${name}</text>`).join('')}
+      <circle class="sphere-core" cx="120" cy="120" r="7"/>
+    </svg>
+  </div>`;
+})();
+
 export function progressView(ui) {
   const days = lastDays(30);
-  return `<h1>${t('progress')}</h1><p class="sub"></p>${bodyCard()}${monthTiles(days)}${trendCharts(days)}${liftsList(ui)}`;
+  return `<h1>${t('progress')}</h1><p class="sub"></p>${bodyCard()}${monthTiles(days)}${trendCharts(days)}${liftsList(ui)}${SPHERES}`;
 }
 
 /* ---------- Адвент-календарь ---------- */
