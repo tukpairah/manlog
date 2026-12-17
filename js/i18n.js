@@ -64,7 +64,7 @@ const STRINGS = {
     nothingToday: 'Сегодня ничего не запланировано',
     sleep: 'Сон',
     lastNight: 'прошлая ночь',
-    bedtime: 'Лёг',
+    bedtime: 'Уснул',
     wakeup: 'Проснулся',
     logSleep: x => `Записать · ${x}`,
     sleepSaved: x => `Записано · ${x}`,
