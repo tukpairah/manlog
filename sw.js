@@ -1,5 +1,5 @@
 // Офлайн-режим: сначала сеть, при её отсутствии — сохранённая копия.
-const CACHE = 'manlog-v36';
+const CACHE = 'manlog-v37';
 const FILES = [
   './',
   './index.html',

@@ -29,7 +29,6 @@ export function header() {
         <button class="icon-btn ${prefs.snow ? '' : 'off'}" data-action="toggleSnow" aria-label="${t('snow')}">${icon('snow', 18, 1.6)}</button>
         <button class="icon-btn" data-action="openSettings" aria-label="${t('settings')}">${icon('more', 20, 1.6)}</button>
       </div>
-      ${PINE}
     </div>
     ${isViewer() ? `<p class="banner">${t('viewing')}</p>` : ''}`;
 }
@@ -90,59 +89,6 @@ const GARLAND = (() => {
 })();
 
 // Еловая ветка с игрушками: звёздочка и фиолетовый кубик с </>.
-// Еловая веточка как настоящая: свисает вниз пучком, тонкая густая хвоя, светлые заиндевевшие кончики.
-// Под ней на ниточках — серебряная звёздочка и фиолетовый кубик с </>.
-const PINE = (() => {
-  let seed = 1207;
-  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const deep = ['#14302a', '#1a3b33', '#22483e', '#2b5547', '#355f50'];
-  const tips = ['#4f7f6c', '#6a9a86', '#9cc2b3'];
-  const out = [];
-  // стебли расходятся веером от точки крепления (60, 4)
-  const stems = [[-62, 34], [-38, 44], [-14, 50], [10, 50], [34, 44], [58, 34], [-26, 30], [22, 30]];
-  for (const [deg, len] of stems) {
-    const a = (90 + deg) * Math.PI / 180;
-    const ex = 60 + Math.cos(a) * len, ey = 4 + Math.sin(a) * len;
-    out.push(`<path d="M60 4 Q${(60 + ex) / 2 + 3} ${(4 + ey) / 2} ${ex.toFixed(1)} ${ey.toFixed(1)}" stroke="#3a2a1e" stroke-width="1.1" fill="none"/>`);
-    const steps = Math.round(len / 1.7);
-    for (let i = 2; i <= steps; i++) {
-      const k = i / steps, x = 60 + (ex - 60) * k, y = 4 + (ey - 4) * k;
-      const l = 7.5 - k * 2.5;
-      for (const side of [-1, 1]) {
-        for (let layer = 0; layer < 3; layer++) {
-          const ang = a + side * (0.75 + rnd() * 0.35) - 0.15;
-          const L = l * (0.75 + rnd() * 0.4);
-          const nx = x + Math.cos(ang) * L, ny = y + Math.sin(ang) * L;
-          const col = k > .82 && rnd() > .3 ? tips[Math.floor(rnd() * tips.length)] : deep[Math.floor(rnd() * deep.length)];
-          out.push(`<path d="M${x.toFixed(1)} ${y.toFixed(1)} L${nx.toFixed(1)} ${ny.toFixed(1)}" stroke="${col}" stroke-width="${(0.7 + rnd() * 0.35).toFixed(2)}"/>`);
-        }
-      }
-    }
-  }
-  return `
-  <svg class="pine" viewBox="0 0 120 120" aria-hidden="true">
-    <defs>
-      <linearGradient id="star-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#d7dae3"/><stop offset="1" stop-color="#8d92a3"/></linearGradient>
-      <linearGradient id="cube-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b3a6ff"/><stop offset="1" stop-color="#6247d8"/></linearGradient>
-    </defs>
-    <g class="orn">
-      <line x1="44" y1="36" x2="44" y2="60.0" stroke="#b8bcc8" stroke-width=".7"/>
-      <circle cx="44" cy="62.0" r="2" fill="none" stroke="#c9cdd8" stroke-width="1"/>
-      <path d="M44 64 L47.5 76 L59 79.5 L47.5 83 L44 95 L40.5 83 L29 79.5 L40.5 76 Z" fill="url(#star-g)"/>
-      <path d="M44 64 L47.5 76 L44 79.5 Z" fill="#fff" opacity=".7"/>
-    </g>
-    <g class="orn b">
-      <line x1="76" y1="38" x2="76" y2="64.0" stroke="#b8bcc8" stroke-width=".7"/>
-      <circle cx="76" cy="66.0" r="2" fill="none" stroke="#c9cdd8" stroke-width="1"/>
-      <g transform="rotate(9 76 82)">
-        <rect x="63" y="68.0" width="26" height="26" rx="7" fill="url(#cube-g)"/>
-        <rect x="65" y="70.0" width="22" height="9" rx="4" fill="#fff" opacity=".16"/>
-        <text x="76" y="86.0" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff" font-family="Onest, sans-serif">&lt;/&gt;</text>
-      </g>
-    </g>
-    <g stroke-linecap="round">${out.join('')}</g>
-  </svg>`;
-})();
 
 const section = (left, right = '') => `<div class="section"><span>${left}</span><span>${right}</span></div>`;
 
