@@ -794,6 +794,11 @@ body.advent-mode {
   transition: border-radius .35s, border-color .3s;
 }
 .acc-head.open { border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+.acc-head.big { align-items: flex-start; padding: 18px 18px 16px; }
+.acc-stack { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.acc-title { font-size: 13px; font-weight: 500; color: var(--muted); letter-spacing: 0; }
+.acc-stack .big-number { margin: 4px 0 0; }
+.acc-stack .delta { margin: 0; font-size: 14px; font-weight: 500; }
 .acc-right { display: flex; align-items: center; gap: 10px; }
 .acc-right small { font-size: 14px; font-weight: 600; color: var(--muted); }
 .acc-head .chev { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--fill); color: var(--muted); transition: transform .45s cubic-bezier(.3, 1.4, .5, 1), background .3s, color .3s; }

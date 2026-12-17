@@ -91,10 +91,10 @@ const GARLAND = (() => {
 // Еловая ветка с игрушками: звёздочка и фиолетовый кубик с </>.
 
 /** Раскрывающийся блок: заголовок-плашка и содержимое, которое плавно выезжает. */
-const accordion = (key, title, content, hint = '') => {
+const accordion = (key, title, content, hint = '', big = false) => {
   const open = Boolean(ui_acc()[key]);
   return `
-    <button class="acc-head ${open ? 'open' : ''}" data-action="toggleAcc" data-key="${key}">
+    <button class="acc-head ${big ? 'big' : ''} ${open ? 'open' : ''}" data-action="toggleAcc" data-key="${key}">
       <span>${title}</span><span class="acc-right">${hint ? `<small>${hint}</small>` : ''}<i class="chev">${icon('chevron', 18, 2)}</i></span>
     </button>
     <div class="acc ${open ? 'open' : ''}"><div class="acc-inner"><div class="acc-body">${content}</div></div></div>`;
@@ -297,16 +297,18 @@ function bodyCard() {
   const body = store.data.body;
   const current = body.at(-1)?.w ?? null;
   const change = body.length > 1 ? current - body[0].w : null;
-  return accordion('body', t('bodyWeight'), `
+  // В заголовке — крупная цифра веса, как раньше; график и запись раскрываются по нажатию.
+  const head = `<span class="acc-title">${t('bodyWeight')}</span>
+    <span class="big-number"><b>${current != null ? formatNumber(current) : '—'}</b><span>${t('kg')}</span></span>
+    ${change != null ? `<span class="delta ${change >= 0 ? 'up' : 'down'}">${signed(change, t('kg'))} ${t('sinceStart')}</span>` : ''}`;
+  return accordion('body', `<span class="acc-stack">${head}</span>`, `
     <div class="card pad">
-      <div class="big-number"><b>${current != null ? formatNumber(current) : '—'}</b><span>${t('kg')}</span></div>
-      ${change != null ? `<div class="delta ${change >= 0 ? 'up' : 'down'}">${signed(change, t('kg'))} ${t('sinceStart')}</div>` : ''}
       ${lineChart(body.slice(-60).map(e => ({ d: e.d, v: e.w })), v => formatNumber(v))}
       <div class="inline-form owner-only">
         <input type="number" inputmode="decimal" step="0.1" id="body-weight" placeholder="${t('kg')}" aria-label="${t('bodyWeight')}">
         <button data-action="logBodyWeight">${t('log')}</button>
       </div>
-    </div>`, current != null ? `${formatNumber(current)} ${t('kg')}` : '');
+    </div>`, '', true);
 }
 
 function monthTiles(days) {
