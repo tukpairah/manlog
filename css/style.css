@@ -782,7 +782,7 @@ body.advent-mode {
 
 .top { position: relative; }
 .pine {
-  position: absolute; right: -10px; top: 36px; z-index: 3; width: 168px; height: 146px; pointer-events: none; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .35));
+  position: absolute; right: 4px; top: 30px; z-index: 3; width: 120px; height: 120px; pointer-events: none; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .35));
   transform-origin: 70% 0;
 }
 .pine .orn { transform-box: fill-box; transform-origin: 50% 0; animation: orn-swing 4s ease-in-out infinite; }

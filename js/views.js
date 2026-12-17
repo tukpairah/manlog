@@ -90,46 +90,57 @@ const GARLAND = (() => {
 })();
 
 // Еловая ветка с игрушками: звёздочка и фиолетовый кубик с </>.
-// Пышная еловая ветка: основная ветка, боковые веточки, три слоя хвои, шишка, игрушки на ниточках.
+// Еловая веточка как настоящая: свисает вниз пучком, тонкая густая хвоя, светлые заиндевевшие кончики.
+// Под ней на ниточках — серебряная звёздочка и фиолетовый кубик с </>.
 const PINE = (() => {
-  const needles = [];
-  const greens = ['#123826', '#1b4a33', '#24603f', '#2f7650', '#3e8d61'];
-  const twig = (x0, y0, x1, y1, n, len) => {
-    for (let i = 0; i <= n; i++) {
-      const k = i / n, x = x0 + (x1 - x0) * k, y = y0 + (y1 - y0) * k;
-      const l = len * (1 - k * .35);
-      for (const [dx, dy, layer] of [[-.55, 1, 0], [-.7, -.55, 1], [-.25, 1.1, 2], [-.85, .2, 3]]) {
-        const c = greens[(i + layer * 2) % greens.length];
-        needles.push(`<path d="M${x.toFixed(1)} ${y.toFixed(1)} l${(dx * l).toFixed(1)} ${(dy * l * .8).toFixed(1)}" stroke="${c}" stroke-width="${(1.7 - layer * .2).toFixed(1)}"/>`);
+  let seed = 1207;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const deep = ['#14302a', '#1a3b33', '#22483e', '#2b5547', '#355f50'];
+  const tips = ['#4f7f6c', '#6a9a86', '#9cc2b3'];
+  const out = [];
+  // стебли расходятся веером от точки крепления (60, 4)
+  const stems = [[-62, 34], [-38, 44], [-14, 50], [10, 50], [34, 44], [58, 34], [-26, 30], [22, 30]];
+  for (const [deg, len] of stems) {
+    const a = (90 + deg) * Math.PI / 180;
+    const ex = 60 + Math.cos(a) * len, ey = 4 + Math.sin(a) * len;
+    out.push(`<path d="M60 4 Q${(60 + ex) / 2 + 3} ${(4 + ey) / 2} ${ex.toFixed(1)} ${ey.toFixed(1)}" stroke="#3a2a1e" stroke-width="1.1" fill="none"/>`);
+    const steps = Math.round(len / 1.7);
+    for (let i = 2; i <= steps; i++) {
+      const k = i / steps, x = 60 + (ex - 60) * k, y = 4 + (ey - 4) * k;
+      const l = 7.5 - k * 2.5;
+      for (const side of [-1, 1]) {
+        for (let layer = 0; layer < 3; layer++) {
+          const ang = a + side * (0.75 + rnd() * 0.35) - 0.15;
+          const L = l * (0.75 + rnd() * 0.4);
+          const nx = x + Math.cos(ang) * L, ny = y + Math.sin(ang) * L;
+          const col = k > .82 && rnd() > .3 ? tips[Math.floor(rnd() * tips.length)] : deep[Math.floor(rnd() * deep.length)];
+          out.push(`<path d="M${x.toFixed(1)} ${y.toFixed(1)} L${nx.toFixed(1)} ${ny.toFixed(1)}" stroke="${col}" stroke-width="${(0.7 + rnd() * 0.35).toFixed(2)}"/>`);
+        }
       }
     }
-  };
-  twig(132, 4, 30, 16, 34, 12);      // основная ветка
-  twig(104, 8, 80, 26, 9, 9);        // боковые веточки
-  twig(78, 11, 52, 30, 8, 8);
-  twig(116, 6, 102, 22, 6, 8);
-  twig(56, 13, 34, 26, 6, 7);
+  }
   return `
-  <svg class="pine" viewBox="0 0 136 118" aria-hidden="true">
+  <svg class="pine" viewBox="0 0 120 120" aria-hidden="true">
     <defs>
-      <linearGradient id="star-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#a9adbb"/></linearGradient>
-      <linearGradient id="cube-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a493ff"/><stop offset="1" stop-color="#6a4fe0"/></linearGradient>
-      <radialGradient id="cone-g" cx=".35" cy=".3"><stop offset="0" stop-color="#9a6a3f"/><stop offset="1" stop-color="#4a2c17"/></radialGradient>
+      <linearGradient id="star-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#d7dae3"/><stop offset="1" stop-color="#8d92a3"/></linearGradient>
+      <linearGradient id="cube-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b3a6ff"/><stop offset="1" stop-color="#6247d8"/></linearGradient>
     </defs>
-    <path d="M134 3 C100 8 70 12 28 16" stroke="#3b2a1f" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-    <g stroke-linecap="round">${needles.join('')}</g>
-    <ellipse cx="92" cy="24" rx="4.5" ry="7" fill="url(#cone-g)" transform="rotate(-12 92 24)"/>
-    <path d="M89 20h6M88.5 24h7M89 28h6" stroke="#2b190c" stroke-width=".8" opacity=".6"/>
-    <circle cx="66" cy="26" r="2.4" fill="#d8443a"/><circle cx="70" cy="28" r="2" fill="#e85a4c"/>
     <g class="orn">
-      <line x1="64" y1="18" x2="64" y2="40" stroke="#c8ccd6" stroke-width=".8"/>
-      <path d="M64 40 L67.5 51 L78 54.5 L67.5 58 L64 69 L60.5 58 L50 54.5 L60.5 51 Z" fill="url(#star-g)"/>
+      <line x1="44" y1="36" x2="44" y2="60.0" stroke="#b8bcc8" stroke-width=".7"/>
+      <circle cx="44" cy="62.0" r="2" fill="none" stroke="#c9cdd8" stroke-width="1"/>
+      <path d="M44 64 L47.5 76 L59 79.5 L47.5 83 L44 95 L40.5 83 L29 79.5 L40.5 76 Z" fill="url(#star-g)"/>
+      <path d="M44 64 L47.5 76 L44 79.5 Z" fill="#fff" opacity=".7"/>
     </g>
     <g class="orn b">
-      <line x1="86" y1="22" x2="86" y2="46" stroke="#c8ccd6" stroke-width=".8"/>
-      <rect x="73" y="46" width="26" height="26" rx="7" fill="url(#cube-g)" transform="rotate(8 86 59)"/>
-      <text x="86" y="63.5" text-anchor="middle" font-size="11" font-weight="700" fill="#fff" font-family="Onest, sans-serif" transform="rotate(8 86 59)">&lt;/&gt;</text>
+      <line x1="76" y1="38" x2="76" y2="64.0" stroke="#b8bcc8" stroke-width=".7"/>
+      <circle cx="76" cy="66.0" r="2" fill="none" stroke="#c9cdd8" stroke-width="1"/>
+      <g transform="rotate(9 76 82)">
+        <rect x="63" y="68.0" width="26" height="26" rx="7" fill="url(#cube-g)"/>
+        <rect x="65" y="70.0" width="22" height="9" rx="4" fill="#fff" opacity=".16"/>
+        <text x="76" y="86.0" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff" font-family="Onest, sans-serif">&lt;/&gt;</text>
+      </g>
     </g>
+    <g stroke-linecap="round">${out.join('')}</g>
   </svg>`;
 })();
 
