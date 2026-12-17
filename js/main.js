@@ -38,17 +38,16 @@ const snow = createSnow($('#snow'), () => 0);
 function render() {
   setLang(prefs.lang);
   const root = document.documentElement;
-  root.dataset.theme = prefs.theme;
+  root.dataset.theme = 'dark'; // только тёмная тема
   root.lang = prefs.lang;
   document.body.classList.toggle('read-only', isViewer());
   document.body.classList.toggle('advent-mode', ui.tab === 'advent');
-  $('meta[name="theme-color"]').content = prefs.theme === 'dark' ? '#0d0d10' : '#f3f3f0';
+  $('meta[name="theme-color"]').content = '#0d0d10';
 
   if (!tabs().includes(ui.tab)) ui.tab = 'journal';
   const animate = ui.tab !== ui.renderedTab;
   $('#view').innerHTML = `<div class="${animate ? 'fade-in' : ''}">${header()}${isLocked(ui.tab) ? lockedView() : VIEWS[ui.tab](ui)}</div>`;
   ui.renderedTab = ui.tab;
-  setupCarousel();
 
   if (isViewer()) document.querySelectorAll('#view input, #view select').forEach(el => (el.disabled = true));
 
@@ -69,24 +68,6 @@ function render() {
   if (ui.settingsOpen) $('#panel').innerHTML = settingsView();
 
   snow.set(prefs.snow);
-}
-
-/** Карусель рабочих весов: ближняя к центру карточка крупная и яркая, соседние уменьшаются и тускнеют. */
-function setupCarousel() {
-  const track = document.querySelector('.lift-carousel');
-  if (!track) return;
-  const paint = () => {
-    const mid = track.scrollLeft + track.clientWidth / 2;
-    for (const card of track.children) {
-      const center = card.offsetLeft + card.offsetWidth / 2;
-      const p = Math.min(1, Math.abs(center - mid) / card.offsetWidth);
-      card.style.setProperty('--p', p.toFixed(3));
-      card.style.setProperty('--dir', Math.sign(center - mid));
-    }
-  };
-  if (ui.liftScroll) track.scrollLeft = ui.liftScroll;
-  track.addEventListener('scroll', () => { ui.liftScroll = track.scrollLeft; requestAnimationFrame(paint); }, { passive: true });
-  paint();
 }
 
 /** Перерисовать, не сбивая прокрутку. */
@@ -303,7 +284,6 @@ const actions = {
     savePrefs();
   },
   toggleSnow() { prefs.snow = !prefs.snow; savePrefs(); },
-  setTheme(el) { prefs.theme = el.dataset.value; savePrefs(); },
 
   toggleExercise(el) {
     const { id, date } = el.dataset;
@@ -316,6 +296,20 @@ const actions = {
     }
     navigator.vibrate?.(8);
     commit();
+  },
+  // Раскрыть «Рабочие веса»: плавно выезжает; при закрытии — короткий отскок и плавно складывается.
+  toggleLifts(el) {
+    const acc = el.nextElementSibling;
+    ui.liftsOpen = !ui.liftsOpen;
+    el.classList.toggle('open', ui.liftsOpen);
+    if (ui.liftsOpen) {
+      acc.classList.remove('closing');
+      acc.classList.add('open');
+    } else {
+      acc.classList.add('closing');
+      setTimeout(() => { if (!ui.liftsOpen) { acc.classList.remove('open', 'closing'); } }, 220);
+    }
+    return false;
   },
   toggleLift(el) { ui.openLift = ui.openLift === el.dataset.id ? null : el.dataset.id; },
   removeLiftEntry(el) { setWeight(el.dataset.id, el.dataset.date, null); commit(); },
