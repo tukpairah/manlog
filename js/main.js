@@ -535,11 +535,27 @@ document.addEventListener('input', event => {
 
 /** Разовая уборка: список добавок очищен 14 декабря. Только у владельца и только после свежих данных из облака. */
 function cleanupOnce() {
-  if (isViewer() || store.data.cleanedSupps) return;
-  store.data.supps = [];
-  store.data.suppLog = {};
-  store.data.cleanedSupps = true;
-  commit();
+  if (isViewer()) return;
+  if (!store.data.cleanedSupps) {
+    store.data.supps = [];
+    store.data.suppLog = {};
+    store.data.cleanedSupps = true;
+    commit();
+  }
+  // Разово: новый набор добавок от 17 декабря.
+  if (!store.data.suppsDec17) {
+    const every = [0, 1, 2, 3, 4, 5, 6];
+    const add = [
+      { id: 'iron', name: 'Железо', dose: '200 мг', time: 'morning', days: every },
+      { id: 'folic', name: 'Фолиевая кислота', dose: '500 мкг', time: 'morning', days: every },
+      { id: 'd3', name: 'Витамин D3', dose: '5000 МЕ', time: 'morning', days: every },
+      { id: 'selenium', name: 'Селен', dose: '100 мкг', time: 'morning', days: every },
+    ];
+    const have = new Set(store.data.supps.map(x => x.id));
+    store.data.supps = [...store.data.supps, ...add.filter(x => !have.has(x.id))];
+    store.data.suppsDec17 = true;
+    commit();
+  }
 }
 
 async function sync() {
