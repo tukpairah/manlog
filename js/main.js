@@ -203,6 +203,7 @@ function closeNoteSheet() {
   const note = findNote(ui.noteId);
   if (note && !note.text.trim() && !isViewer()) { // пустую страницу не храним
     store.data.notes = store.data.notes.filter(n => n !== note);
+    store.data.deletedNotes = [...(store.data.deletedNotes || []), note.id];
     commit();
   }
   ui.noteId = null;
@@ -272,6 +273,7 @@ const actions = {
     // первое касание спрашивает, второе удаляет
     if (!el.classList.contains('confirm')) { el.classList.add('confirm'); el.textContent = t('journalConfirm'); return false; }
     store.data.notes = store.data.notes.filter(n => n.id !== ui.noteId);
+    store.data.deletedNotes = [...(store.data.deletedNotes || []), ui.noteId];
     commit();
     closeNoteSheet();
   },

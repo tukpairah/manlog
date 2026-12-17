@@ -110,6 +110,20 @@ function schedulePush() {
   pushTimer = setTimeout(push, 700);
 }
 
+/** Объединить дневник двух копий: удалённые не возвращаются, из двух версий одной записи берётся свежая. */
+function mergeNotes(a, b) {
+  const gone = new Set([...(a.deletedNotes || []), ...(b.deletedNotes || [])]);
+  const stamp = n => n.edited || n.at || '';
+  const byId = new Map();
+  for (const n of [...(b.notes || []), ...(a.notes || [])]) {
+    if (!n || gone.has(n.id)) continue;
+    const cur = byId.get(n.id);
+    if (!cur || stamp(n) > stamp(cur)) byId.set(n.id, n);
+  }
+  const notes = [...byId.values()].sort((x, y) => (x.at || '').localeCompare(y.at || ''));
+  return { notes, deletedNotes: [...gone] };
+}
+
 /**
  * Забрать данные с сервера. Зритель всегда получает серверную версию, владелец — более свежую.
  * preferRemote: при подключении нового устройства облако главнее, чтобы пустой журнал не затёр настоящий.
@@ -123,15 +137,29 @@ export async function pull(preferRemote = false) {
     prefs.role = role;
     savePrefs();
 
-    const localTime = store.data.updatedAt || 0;
+    const local = store.data;
+    const localTime = local.updatedAt || 0;
     const remoteTime = remote?.updatedAt || 0;
     const takeRemote = remote && (role === 'viewer' || preferRemote || roleChanged || remoteTime > localTime);
 
     if (takeRemote) {
       store.changed = remoteTime !== localTime || roleChanged;
       store.data = normalize(remote);
+      if (role === 'owner') {
+        // Записи дневника не теряются: что есть только на этом устройстве, добавляется в облако.
+        const merged = mergeNotes(local, remote);
+        Object.assign(store.data, merged);
+        if (JSON.stringify(merged.notes) !== JSON.stringify(remote.notes || [])) {
+          store.changed = true;
+          store.data.updatedAt = Date.now();
+          saveLocal();
+          await push();
+        }
+      }
       saveLocal();
     } else if (role === 'owner' && (!remote || localTime > remoteTime)) {
+      if (remote) Object.assign(store.data, mergeNotes(local, remote));
+      saveLocal();
       await push();
     }
     store.syncState = 'ok';
