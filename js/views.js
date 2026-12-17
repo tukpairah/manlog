@@ -573,6 +573,7 @@ function syncStatus() {
   if (!prefs.syncKey) return ['', t('localOnly')];
   if (store.syncState === 'wrong') return ['err', t('wrongCode')];
   if (store.syncState === 'offline') return ['err', t('offline')];
+  if (store.pushError) return ['err', `${t('offline')} · ${store.pushError}`];
   if (prefs.role === 'owner') return ['ok', t('fullAccess')];
   if (prefs.role === 'viewer') return ['ok', t('viewOnly')];
   return ['', t('localOnly')];

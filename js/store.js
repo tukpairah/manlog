@@ -98,7 +98,9 @@ async function push() {
   try {
     await request('PUT', store.data);
     store.syncState = 'ok';
+    store.pushError = '';
   } catch (err) {
+    store.pushError = err.message || 'error';
     failState(err);
   }
 }
