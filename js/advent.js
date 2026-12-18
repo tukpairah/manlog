@@ -23,6 +23,7 @@ export const LETTERS = {
   '2026-12-16': "./advent/photos/2026-12-16.jpg\n\nUn jour, ce sera notre réalité.\n\nJ'attends ce jour avec tellement d'impatience. Et nous mettons tous les deux tous nos efforts pour qu'il arrive.\n\nJe t'embrasse 😘",
   '2026-12-17': "./advent/photos/2026-12-17.jpg\n\nNotre premier rendez-vous ❤️",
   '2026-12-18': "L'année prochaine, je veux tellement qu'on se retrouve enfin à Almaty. Faire de la randonnée, rire, se balader en ville, dormir ensemble, cuisiner et vivre encore plus d'émotions fortes ! J'attends tellement cet été avec toi. J'espère que tout se passera comme prévu. Je t'embrasse 😘",
+  '2026-12-19': "Tu sais que tu es incroyablement sexy ? Parfois je regarde tes petites vidéos sur WhatsApp et ça m'excite rien que de te voir.\n\nMa Française brûlante, à Almaty tu ne m'échapperas pas…",
 };
 
 /** Все дни календаря: с 7 по 25 декабря. */
