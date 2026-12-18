@@ -22,6 +22,7 @@ export const LETTERS = {
   '2026-12-15': "Mon amour,\n\nJe suis tellement fier de toi. Chaque jour, je vois tout ce que tu portes sur tes épaules, et chaque jour, tu y arrives. Et je suis vraiment heureux d'avoir une fille comme toi à mes côtés.\n\nJe crois en toi et en ta force. Tu es la plus forte de toutes ^^ Encore un tout petit peu, et tu pourras enfin te reposer complètement.\n\nJe t'aime, жаным ❤️",
   '2026-12-16': "./advent/photos/2026-12-16.jpg\n\nUn jour, ce sera notre réalité.\n\nJ'attends ce jour avec tellement d'impatience. Et nous mettons tous les deux tous nos efforts pour qu'il arrive.\n\nJe t'embrasse 😘",
   '2026-12-17': "./advent/photos/2026-12-17.jpg\n\nNotre premier rendez-vous ❤️",
+  '2026-12-18': "L'année prochaine, je veux tellement qu'on se retrouve enfin à Almaty. Faire de la randonnée, rire, se balader en ville, dormir ensemble, cuisiner et vivre encore plus d'émotions fortes ! J'attends tellement cet été avec toi. J'espère que tout se passera comme prévu. Je t'embrasse 😘",
 };
 
 /** Все дни календаря: с 7 по 25 декабря. */
