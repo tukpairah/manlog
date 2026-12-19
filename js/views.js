@@ -36,7 +36,7 @@ export function header() {
 /** Вкладки внизу. Адвент — временный, у неё появляется с первым письмом. */
 const showAdvent = () => adventActive() && (!isViewer() || Object.keys(LETTERS).length > 0);
 export const tabs = () => [
-  'workout', 'daily', 'progress', 'journal',
+  'workout', 'daily', 'progress',
   ...(showAdvent() ? ['advent'] : []),
 ];
 /** Тренировка, режим и прогресс закрыты до конца экзамена Foundations 1 (17 декабря, 16:00). */
